@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { CopieHebdomadaire } from '@/features/budget/CopieHebdomadaire';
 import { EcranVerrou } from '@/features/budget/EcranVerrou';
 import { useVerrouBudget } from '@/features/budget/verrou';
 import { SondeBarre } from '@/features/ecouter/SondeBarre';
@@ -14,6 +15,7 @@ export default function BudgetLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }} />
+      <CopieHebdomadaire />
       <SondeBarre />
     </View>
   );

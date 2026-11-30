@@ -1,9 +1,14 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { copieAutomatique, useEtatCopies } from '@/features/budget/copiesAutoBase';
+import { listerCopies } from '@/features/budget/copiesAutoDossier';
+import type { Copie } from '@/features/budget/copiesAuto';
+import { SANS_CHIFFREMENT } from '@/features/budget/chiffrement';
 import { reinitialiserBudget } from '@/features/budget/db';
+import { libelleCycleCopie, libelleDateCopie, libelleTailleCopie } from '@/features/budget/libellesCopies';
 import { versCsv } from '@/features/budget/exportCsv';
 import {
   choisirSauvegarde,
@@ -26,6 +31,7 @@ import { Button } from '@/ui/Button';
 import { Dialog } from '@/ui/Dialog';
 import { ListGroup } from '@/ui/ListGroup';
 import { ListItem } from '@/ui/ListItem';
+import { Switch } from '@/ui/Switch';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { TopBar } from '@/ui/TopBar';
@@ -39,11 +45,44 @@ type Erreur = 'motDePasse' | 'incompatible' | 'generale' | null;
  * Accessible aussi avant le premier budget : c'est ainsi qu'on retrouve son budget sur un nouveau téléphone.
  */
 export default function EcranSauvegarde() {
-  const { t } = useTranslation();
-  const { couleurs, espace, typographie } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { couleurs, espace, rayon, typographie } = useTheme();
   const marge = useMargeBasse();
   const { afficher } = useToast();
   const verrouActif = useReglages((s) => s.verrouBudget);
+  const copieAuto = useReglages((s) => s.copieAuto);
+  const definirCopieAuto = useReglages((s) => s.definirCopieAuto);
+  const { echec: echecCopie, enCours: copieEnCours } = useEtatCopies();
+  const [copies, setCopies] = useState<Copie[]>([]);
+  const [debutCycle, setDebutCycle] = useState<string | null>(null);
+
+  const relireCopies = useCallback(() => {
+    try {
+      setCopies(listerCopies());
+    } catch (e: unknown) {
+      console.warn('Copies non listées', e instanceof Error ? e.name : typeof e);
+    }
+  }, []);
+  // La liste se relit à chaque retour sur l'écran et dès qu'une copie vient d'être faite.
+  useFocusEffect(
+    useCallback(() => {
+      relireCopies();
+      depotBudget()
+        .then(async (depot) => {
+          const carnet = await depot.carnetActif();
+          if (carnet) setDebutCycle((await depot.mois(carnet)).cycle.debut);
+        })
+        .catch((e: unknown) => console.warn('Cycle non lu', e instanceof Error ? e.name : typeof e));
+    }, [relireCopies]),
+  );
+  // Une copie vient de se terminer (celle de la semaine, ou « Réessayer maintenant ») : la liste se relit.
+  useEffect(
+    () =>
+      useEtatCopies.subscribe((etat, avant) => {
+        if (avant.enCours && !etat.enCours) relireCopies();
+      }),
+    [relireCopies],
+  );
   const [feuille, setFeuille] = useState<Feuille>(null);
   const [motDePasse, setMotDePasse] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -159,6 +198,14 @@ export default function EcranSauvegarde() {
     }
   };
 
+  const derniereCopie = copies.find((c) => c.genre === 'auto') ?? null;
+  const reessayerCopie = async () => {
+    if (copieEnCours || !(await autorise())) return;
+    const resultat = await copieAutomatique(true);
+    relireCopies();
+    if (resultat === 'faite') afficher({ texte: t('sauvegarde.copies.titre'), icone: 'check' });
+  };
+
   const motDePasseValide = motDePasse.length >= MOT_DE_PASSE_MIN;
   const pret = feuille?.mode === 'sauvegarde' ? motDePasseValide && confirmation === motDePasse : motDePasse.length > 0;
   const messageErreur =
@@ -182,6 +229,69 @@ export default function EcranSauvegarde() {
         <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, { color: couleurs.encre2 }]}>
           {t('sauvegarde.intro')}
         </Text>
+
+        {echecCopie ? (
+          <>
+            <Banner ton="erreur" icone="alert" titre={t('sauvegarde.copies.echecTitre')}>
+              {echecCopie === 'espace' ? t('sauvegarde.copies.echecEspace') : t('sauvegarde.copies.echecAutre')}
+            </Banner>
+            <Button pleineLargeur icone="reset" disabled={copieEnCours} onPress={() => void reessayerCopie()}>
+              {t('sauvegarde.copies.reessayer')}
+            </Button>
+          </>
+        ) : derniereCopie ? (
+          <View
+            style={[
+              styles.carte,
+              { gap: espace.espace1, padding: espace.espace4, borderRadius: rayon.rayonCarte, backgroundColor: couleurs.surface, borderColor: couleurs.ligne },
+            ]}>
+            <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.legende, styles.capitales, { color: couleurs.encre2 }]}>
+              {t('sauvegarde.copies.derniere').toLocaleUpperCase()}
+            </Text>
+            <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.titre3, { color: couleurs.encre }]}>
+              {libelleDateCopie(derniereCopie.date, t, i18n.language)}
+            </Text>
+            <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, { color: couleurs.encre2 }]}>
+              {SANS_CHIFFREMENT ? t('sauvegarde.copies.chiffreeTest') : t('sauvegarde.copies.chiffree')}
+            </Text>
+          </View>
+        ) : null}
+
+        <ListGroup titre={t('sauvegarde.copies.gardees', { count: copies.length })}>
+          {copies.length === 0 ? (
+            <ListItem icone="download" titre={t('sauvegarde.copies.aucune')} />
+          ) : (
+            copies.map((c) => {
+              const cycle = libelleCycleCopie(c, debutCycle, t);
+              const date = libelleDateCopie(c.date, t, i18n.language);
+              return (
+                <ListItem
+                  key={c.nom}
+                  icone="download"
+                  titre={date}
+                  sousTitre={[cycle, libelleTailleCopie(c.taille, t)].filter(Boolean).join(' · ')}
+                  droite={
+                    <Button
+                      variant="discret"
+                      accessibilityHint={t('sauvegarde.copies.restaurerNom', { date })}
+                      onPress={() => router.push({ pathname: '/budget/restaurer', params: { copie: c.nom } })}>
+                      {t('sauvegarde.copies.restaurer')}
+                    </Button>
+                  }
+                />
+              );
+            })
+          )}
+        </ListGroup>
+        <ListGroup>
+          <ListItem
+            icone="reset"
+            titre={t('sauvegarde.copies.titre')}
+            sousTitre={t('sauvegarde.copies.aide')}
+            droite={<Switch label={t('sauvegarde.copies.titre')} active={copieAuto} onChange={definirCopieAuto} />}
+          />
+        </ListGroup>
+
         <ListGroup>
           <ListItem
             icone="lock"
@@ -202,6 +312,9 @@ export default function EcranSauvegarde() {
             onPress={exporter}
           />
         </ListGroup>
+        <Banner ton="info" icone="info">
+          {t('sauvegarde.copies.bandeau')}
+        </Banner>
         <ListGroup>
           <ListItem
             icone="trash"
@@ -266,4 +379,6 @@ export default function EcranSauvegarde() {
 
 const styles = StyleSheet.create({
   ecran: { flex: 1 },
+  carte: { borderWidth: 1 },
+  capitales: { fontFamily: 'SourceSans3_600SemiBold', letterSpacing: 0.72 },
 });

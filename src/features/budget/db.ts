@@ -8,6 +8,7 @@ import { defaultDatabaseDirectory, deleteDatabaseAsync, openDatabaseAsync, type 
 import { devisesIntegrees } from '@/lib/montant';
 
 import { ChiffrementIndisponible, SANS_CHIFFREMENT, verifierChiffrement } from './chiffrement';
+import { supprimerToutesLesCopies } from './copiesAutoDossier';
 import { nettoyerExportsCsv } from './exports';
 import { migrations, VERSION_SCHEMA } from './schema';
 
@@ -124,6 +125,8 @@ export async function reinitialiserBudget(): Promise<void> {
   ouverture = undefined;
   if (courante) await courante.then((db) => db.closeAsync()).catch(() => undefined);
   await deleteDatabaseAsync(NOM_BASE);
+  // Les copies automatiques font partie du budget : effacées avec lui, pour qu'aucune trace n'en reste.
+  supprimerToutesLesCopies();
   // Le mode test n'a pas de clé : celle du vrai budget n'est jamais effacée par lui.
   if (!SANS_CHIFFREMENT) await SecureStore.deleteItemAsync(CLE_TROUSSEAU);
 }

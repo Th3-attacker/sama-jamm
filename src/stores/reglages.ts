@@ -59,6 +59,8 @@ type Donnees = {
   verrouBudget: boolean;
   /** Montants du budget remplacés par « ••• » à l'ouverture de l'app. */
   masquerMontants: boolean;
+  /** Copie chiffrée du budget, une par semaine à l'ouverture du budget (trois gardées sur ce téléphone). Active par défaut. */
+  copieAuto: boolean;
   /** Rappel quotidien du khatm : désactivé par défaut, une seule notification pour tous les khatms. */
   /** Activité en direct de la prochaine prière (iPhone) : écran verrouillé et Dynamic Island, 30 minutes avant. */
   activiteDirecte: boolean;
@@ -87,6 +89,7 @@ type Actions = {
   definirChiffresArabes: (actif: boolean) => void;
   definirWifiSeulement: (actif: boolean) => void;
   definirVerrouBudget: (actif: boolean) => void;
+  definirCopieAuto: (actif: boolean) => void;
   definirMasquerMontants: (actif: boolean) => void;
   definirActiviteDirecte: (actif: boolean) => void;
   definirCompteNotification: (actif: boolean) => void;
@@ -117,6 +120,7 @@ const parDefaut: Donnees = {
   chiffresArabes: false,
   verrouBudget: false,
   masquerMontants: false,
+  copieAuto: true,
   activiteDirecte: true,
   compteNotification: false,
   khatmRappel: false,
@@ -150,6 +154,7 @@ export const useReglages = create<Donnees & Actions>()(
       definirTranslitLecture: (translitLecture) => set({ translitLecture }),
       definirChiffresArabes: (chiffresArabes) => set({ chiffresArabes }),
       definirVerrouBudget: (verrouBudget) => set({ verrouBudget }),
+      definirCopieAuto: (copieAuto) => set({ copieAuto }),
       definirMasquerMontants: (masquerMontants) => set({ masquerMontants }),
       definirActiviteDirecte: (activiteDirecte) => set({ activiteDirecte }),
       definirCompteNotification: (compteNotification) => set({ compteNotification }),
@@ -195,6 +200,7 @@ export const useReglages = create<Donnees & Actions>()(
         wifiSeulement: s.wifiSeulement,
         verrouBudget: s.verrouBudget,
         masquerMontants: s.masquerMontants,
+        copieAuto: s.copieAuto,
         theme: s.theme,
         bienvenueTerminee: s.bienvenueTerminee,
         tailleLecture: s.tailleLecture,
