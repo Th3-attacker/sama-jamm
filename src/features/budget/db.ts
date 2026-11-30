@@ -7,11 +7,12 @@ import { defaultDatabaseDirectory, deleteDatabaseAsync, openDatabaseAsync, type 
 
 import { devisesIntegrees } from '@/lib/montant';
 
-import { ChiffrementIndisponible, verifierChiffrement } from './chiffrement';
+import { ChiffrementIndisponible, SANS_CHIFFREMENT, verifierChiffrement } from './chiffrement';
 import { nettoyerExportsCsv } from './exports';
 import { migrations, VERSION_SCHEMA } from './schema';
 
-const NOM_BASE = 'budget.db';
+// Mode test (Expo Go, développement seulement) : un fichier à part, jamais le vrai budget chiffré ni sa clé.
+const NOM_BASE = SANS_CHIFFREMENT ? 'budget-test.db' : 'budget.db';
 const CLE_TROUSSEAU = 'budget.cle';
 const FORMAT_CLE = /^[0-9a-f]{64}$/;
 
@@ -70,6 +71,7 @@ async function semerDevises(db: SQLiteDatabase): Promise<void> {
 }
 
 async function ouvrir(): Promise<SQLiteDatabase> {
+  if (SANS_CHIFFREMENT) return ouvrirSansChiffrement();
   const cle = await cleDuBudget();
   const db = await openDatabaseAsync(NOM_BASE);
   try {
@@ -84,6 +86,16 @@ async function ouvrir(): Promise<SQLiteDatabase> {
     if (erreur instanceof ChiffrementIndisponible) throw erreur;
     throw new BudgetIllisible(erreur);
   }
+  return preparer(db);
+}
+
+/** Développement seulement : base de test non chiffrée, sans clé ni trousseau. */
+async function ouvrirSansChiffrement(): Promise<SQLiteDatabase> {
+  console.warn('Budget de test non chiffré (développement) : fichier budget-test.db.');
+  return preparer(await openDatabaseAsync(NOM_BASE));
+}
+
+async function preparer(db: SQLiteDatabase): Promise<SQLiteDatabase> {
   await db.execAsync('PRAGMA foreign_keys = ON');
   await appliquerMigrations(db);
   await semerDevises(db);
@@ -112,7 +124,8 @@ export async function reinitialiserBudget(): Promise<void> {
   ouverture = undefined;
   if (courante) await courante.then((db) => db.closeAsync()).catch(() => undefined);
   await deleteDatabaseAsync(NOM_BASE);
-  await SecureStore.deleteItemAsync(CLE_TROUSSEAU);
+  // Le mode test n'a pas de clé : celle du vrai budget n'est jamais effacée par lui.
+  if (!SANS_CHIFFREMENT) await SecureStore.deleteItemAsync(CLE_TROUSSEAU);
 }
 
 /** Chemin de fichier (sans « file:// ») d'une base du dossier SQLite, pour `ATTACH`. */
