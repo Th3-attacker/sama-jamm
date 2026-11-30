@@ -22,6 +22,7 @@ import { useTheme } from '@/theme/useTheme';
 
 import { useSens } from '@/i18n/useSens';
 
+import { recouvrementClavier } from './clavierFeuille';
 import { IconButton } from './IconButton';
 
 import { espace } from '@/theme/tokens.generated';
@@ -65,6 +66,10 @@ export function BottomSheet({ ouvert, titre, onFermer, children }: BottomSheetPr
   const insets = useSafeAreaInsets();
   const { couleurs, espace, rayon, typographie } = useTheme();
   const clavier = useHauteurClavier();
+  // Hauteur réelle de la fenêtre de la modale, clavier fermé (repos) et maintenant : sur Android elle se rétrécit
+  // parfois d'elle-même avec le clavier, qu'il ne faut alors pas compter une seconde fois.
+  const [hauteurRepos, setHauteurRepos] = useState<number | null>(null);
+  const [hauteurFenetre, setHauteurFenetre] = useState<number | null>(null);
   const sens = useSens();
   const reduit = useMouvementReduit();
   // La fenêtre reste montée le temps de l'animation de fermeture.
@@ -82,21 +87,35 @@ export function BottomSheet({ ouvert, titre, onFermer, children }: BottomSheetPr
       useNativeDriver: true,
     });
     anim.start(({ finished }) => {
-      if (finished && !ouvert) setMonte(false);
+      if (finished && !ouvert) {
+        setMonte(false);
+        // Prochaine ouverture : mesures neuves (rotation, mode fenêtré).
+        setHauteurRepos(null);
+        setHauteurFenetre(null);
+      }
     });
     return () => anim.stop();
   }, [ouvert, progres, reduit]);
 
   if (!monte) return null;
 
-  const espaceUtile = height - insets.top;
-  const hauteurMax = Math.min(espaceUtile * HAUTEUR_MAX, espaceUtile - clavier);
+  const recouvrement = recouvrementClavier(clavier, hauteurRepos, hauteurFenetre);
+  const espaceUtile = (hauteurFenetre ?? height) - insets.top;
+  const hauteurMax = Math.min(espaceUtile * HAUTEUR_MAX, espaceUtile - recouvrement);
   const bas = clavier > 0 ? clavier : insets.bottom;
   const translation = progres.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
 
   return (
     <Modal transparent statusBarTranslucent animationType="none" visible onRequestClose={onFermer}>
-      <View style={[styles.fenetre, { direction: sens }]}>
+      <View
+        onLayout={(e) => {
+          const h = e.nativeEvent.layout.height;
+          // Le repos est la plus haute hauteur vue depuis l'ouverture : le rétrécissement de la fenêtre peut être
+          // mesuré un instant avant que le système annonce le clavier, il ne doit pas devenir « le repos ».
+          setHauteurRepos((avant) => (avant === null ? h : Math.max(avant, h)));
+          setHauteurFenetre(h);
+        }}
+        style={[styles.fenetre, { direction: sens }]}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: progres, backgroundColor: couleurs.voile }]}>
           <Pressable
             accessibilityRole="button"
@@ -111,7 +130,7 @@ export function BottomSheet({ ouvert, titre, onFermer, children }: BottomSheetPr
             styles.carte,
             {
               maxHeight: hauteurMax,
-              marginBottom: clavier > 0 ? clavier : 0,
+              marginBottom: recouvrement,
               backgroundColor: couleurs.surface,
               borderTopLeftRadius: rayon.rayonFeuille,
               borderTopRightRadius: rayon.rayonFeuille,
