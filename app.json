@@ -138,6 +138,19 @@
         {
           "widgets": [
             {
+              "name": "AjouterDepense",
+              "displayName": "Ajouter une dépense",
+              "description": "Ouvre tout de suite la feuille d'ajout d'une dépense.",
+              "ios": {
+                "supportedFamilies": ["systemSmall"]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "resizeMode": "both"
+              }
+            },
+            {
               "name": "ProchainePriere",
               "displayName": "Prochaine prière",
               "description": "Le nom et l'heure de la prochaine prière.",
@@ -184,7 +197,8 @@
           ],
           "enableAndroid": true
         }
-      ]
+      ],
+      "expo-quick-actions"
     ],
     "experiments": {
       "typedRoutes": true,

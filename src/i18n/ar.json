@@ -1327,6 +1327,14 @@
     "effacerChiffre": "حذف آخر رقم",
     "padNumerique": "لوحة الأرقام"
   },
+  "raccourcis": {
+    "depense": "إضافة مصروف",
+    "priere": "الصلاة القادمة",
+    "lecture": "متابعة القراءة",
+    "ecouter": "الاستماع إلى سورة",
+    "widgetDepense": "إضافة مصروف",
+    "widgetBudget": "الميزانية"
+  },
   "avenir": {
     "titre": "القادم",
     "intro": "الإيجار والفواتير والاشتراكات: ما يحل قريبًا.",

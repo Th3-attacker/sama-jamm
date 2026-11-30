@@ -1262,6 +1262,14 @@
     "effacerChiffre": "Delete the last digit",
     "padNumerique": "Number pad"
   },
+  "raccourcis": {
+    "depense": "Add an expense",
+    "priere": "Next prayer",
+    "lecture": "Resume reading",
+    "ecouter": "Listen to a surah",
+    "widgetDepense": "Add an expense",
+    "widgetBudget": "Budget"
+  },
   "avenir": {
     "titre": "Upcoming",
     "intro": "Rent, bills, subscriptions: what is due soon.",

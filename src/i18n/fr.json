@@ -1262,6 +1262,14 @@
     "effacerChiffre": "Effacer le dernier chiffre",
     "padNumerique": "Pavé numérique"
   },
+  "raccourcis": {
+    "depense": "Ajouter une dépense",
+    "priere": "Prochaine prière",
+    "lecture": "Reprendre ma lecture",
+    "ecouter": "Écouter une sourate",
+    "widgetDepense": "Ajouter une dépense",
+    "widgetBudget": "Budget"
+  },
   "avenir": {
     "titre": "À venir",
     "intro": "Loyer, factures, abonnements : ce qui tombe bientôt.",

@@ -15,6 +15,7 @@ import { useReglages, type NomPriere } from '@/stores/reglages';
 import { nomPriere } from '@/features/priere/nomPriere';
 
 type Widgets = {
+  AjouterDepense: (typeof import('@/widgets/AjouterDepense'))['default'];
   CinqPrieres: (typeof import('@/widgets/CinqPrieres'))['default'];
   ProchainePriere: (typeof import('@/widgets/ProchainePriere'))['default'];
   Reprendre: (typeof import('@/widgets/Reprendre'))['default'];
@@ -37,14 +38,20 @@ function chargerWidgets(): Promise<Widgets | null> {
     return widgets;
   }
   widgets ??= Promise.all([
+    import('@/widgets/AjouterDepense'),
     import('@/widgets/CinqPrieres'),
     import('@/widgets/ProchainePriere'),
     import('@/widgets/Reprendre'),
   ])
-    .then(([cinq, prochaine, reprendre]) => {
+    .then(([depense, cinq, prochaine, reprendre]) => {
       // Un import qui a échoué peut rendre un module vide : sans widget utilisable, on ignore les mises à jour.
-      if (!cinq.default || !prochaine.default || !reprendre.default) throw new Error('Widget non enregistré');
-      return { CinqPrieres: cinq.default, ProchainePriere: prochaine.default, Reprendre: reprendre.default };
+      if (!depense.default || !cinq.default || !prochaine.default || !reprendre.default) throw new Error('Widget non enregistré');
+      return {
+        AjouterDepense: depense.default,
+        CinqPrieres: cinq.default,
+        ProchainePriere: prochaine.default,
+        Reprendre: reprendre.default,
+      };
     })
     .catch((erreur: unknown) => {
       console.warn('Widgets indisponibles : module natif absent (Expo Go ou ancien client de développement)', erreur);
@@ -99,6 +106,14 @@ export async function mettreAJourWidgets(): Promise<void> {
     w.ProchainePriere.updateSnapshot(prochaines[0].props);
     w.CinqPrieres.updateSnapshot(cinq[0].props);
   }
+}
+
+/** Met à jour le widget « Ajouter une dépense » : ses deux libellés, dans la langue de l'app. Aucune donnée du budget. */
+export async function mettreAJourAjouterDepense(): Promise<void> {
+  const w = await chargerWidgets();
+  if (!w) return;
+  const t = i18n.t.bind(i18n);
+  w.AjouterDepense.updateSnapshot({ titre: t('raccourcis.widgetDepense'), sousTitre: t('raccourcis.widgetBudget') });
 }
 
 /** Met à jour le widget « Reprendre » : sourate et verset de la dernière lecture (Al-Fâtiha sans lecture). */

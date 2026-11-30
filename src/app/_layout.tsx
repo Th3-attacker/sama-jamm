@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, View } from 'react-native';
 
+import { useRaccourcis } from '@/features/horsapp/useRaccourcis';
 import { useReplanification } from '@/features/priere/useReplanification';
 import { useSurveillanceVerrou } from '@/features/budget/verrou';
 import { DemarrageAnime } from '@/features/demarrage/DemarrageAnime';
@@ -42,6 +43,7 @@ export default function RootLayout() {
   const theme = useReglages((s) => s.theme);
   const { i18n } = useTranslation();
   useReplanification();
+  useRaccourcis();
   useSurveillanceVerrou();
   const miseAJour = useMiseAJour();
   // À chaque ouverture à froid seulement : l'état vit avec la racine, pas sur le disque.
