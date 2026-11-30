@@ -27,6 +27,7 @@ import type { IconName } from '@/ui/types';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 const ICONES: Record<TypeCompte, IconName> = { especes: 'wallet', mobile: 'bolt', banque: 'lock' };
 
 /** Où se trouve l'argent du foyer : chaque compte avec son solde, et le total. */
@@ -82,7 +83,7 @@ export default function Comptes() {
         icone: 'check',
       });
     } catch (erreur: unknown) {
-      console.error('Virement non enregistré', erreur);
+      console.error('Virement non enregistré', erreurPourJournal(erreur));
       setEchec(true);
     }
   };
@@ -111,7 +112,7 @@ export default function Comptes() {
       budgetModifie();
       afficher({ texte: t('budget.compteAjoute'), icone: 'check' });
     } catch (erreur: unknown) {
-      console.error('Compte non ajouté', erreur);
+      console.error('Compte non ajouté', erreurPourJournal(erreur));
       setEchec(true);
     }
   };

@@ -18,6 +18,7 @@ import { appliquerTouche, Keypad } from '@/ui/Keypad';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { TopBar } from '@/ui/TopBar';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Mettre de côté ce mois-ci : un objectif (ou aucun), le compte, le montant au clavier. */
 export default function Versement() {
@@ -75,7 +76,7 @@ export default function Versement() {
       });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Épargne non enregistrée', erreur);
+      console.error('Épargne non enregistrée', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

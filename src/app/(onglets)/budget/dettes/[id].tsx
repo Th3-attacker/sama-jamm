@@ -23,6 +23,7 @@ import { ProgressBar } from '@/ui/ProgressBar';
 import { useToast } from '@/ui/Toast';
 import { EnteteRetour } from '@/ui/EnteteRetour';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Détail d'une dette : reste, remboursements, rappel, correction et annulation. */
 export default function EcranDette() {
@@ -58,7 +59,7 @@ export default function EcranDette() {
       budgetModifie();
       afficher({ texte: message, icone });
     } catch (erreur: unknown) {
-      console.error('Dette non modifiée', erreur);
+      console.error('Dette non modifiée', erreurPourJournal(erreur));
       setEchec(true);
     }
     setEnvoi(false);
@@ -68,7 +69,7 @@ export default function EcranDette() {
     // Le message part tel quel : le vrai montant, même si l'œil masque les montants à l'écran.
     Share.share({
       message: t('dettes.rappelMessage', { personne: d.personne, montant: formatMontantReel(d.reste, devise) }),
-    }).catch((erreur: unknown) => console.warn('Partage du rappel impossible', erreur));
+    }).catch((erreur: unknown) => console.warn('Partage du rappel impossible', erreurPourJournal(erreur)));
   };
 
   return (

@@ -23,6 +23,7 @@ import { ListGroup } from '@/ui/ListGroup';
 import { ListItem } from '@/ui/ListItem';
 import { RadioGroup } from '@/ui/RadioGroup';
 import { useToast } from '@/ui/Toast';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 const TITRES: Record<PeriodeEcheance, 'avenir.enRetard' | 'avenir.semaine' | 'avenir.plusTard'> = {
   enRetard: 'avenir.enRetard',
@@ -69,7 +70,7 @@ export default function AVenir() {
       setPaiement({ id: e.id, resultat });
       budgetModifie();
     } catch (erreur: unknown) {
-      console.error('Échéance non payée', erreur);
+      console.error('Échéance non payée', erreurPourJournal(erreur));
       setEchec(true);
     } finally {
       setEnvoi(false);
@@ -85,7 +86,7 @@ export default function AVenir() {
       afficher({ texte: t('avenir.paiementAnnule'), icone: 'check' });
       setPaiement(null);
     } catch (erreur: unknown) {
-      console.error('Paiement non annulé', erreur);
+      console.error('Paiement non annulé', erreurPourJournal(erreur));
       setEchec(true);
     } finally {
       setEnvoi(false);

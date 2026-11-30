@@ -22,6 +22,7 @@ import { ProgressBar } from '@/ui/ProgressBar';
 import { useToast } from '@/ui/Toast';
 import { TopBar } from '@/ui/TopBar';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Détail d'un objectif : ce qui est mis de côté, le rythme, les versements, et « utilisé ». */
 export default function DetailObjectif() {
@@ -55,7 +56,7 @@ export default function DetailObjectif() {
       budgetModifie();
       afficher({ texte: utilise ? t('epargne.objectifUtilise') : t('epargne.objectifRestaure'), icone: 'check' });
     } catch (erreur: unknown) {
-      console.error('Objectif non modifié', erreur);
+      console.error('Objectif non modifié', erreurPourJournal(erreur));
       setEchec(true);
     }
     setEnvoi(false);

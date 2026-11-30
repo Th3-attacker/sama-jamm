@@ -23,6 +23,7 @@ import { SegmentedControl } from '@/ui/SegmentedControl';
 import { AmountDisplay } from '@/ui/AmountDisplay';
 import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Corriger ou supprimer une opération (dépense ou revenu). Le jour et le cycle ne changent pas. */
 export default function EcranOperation() {
@@ -101,7 +102,7 @@ export default function EcranOperation() {
       afficher({ texte: t('budget.modificationEnregistree'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Opération non modifiée', erreur);
+      console.error('Opération non modifiée', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }
@@ -116,7 +117,7 @@ export default function EcranOperation() {
       afficher({ texte: t('budget.operationSupprimee'), icone: 'trash' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Opération non supprimée', erreur);
+      console.error('Opération non supprimée', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

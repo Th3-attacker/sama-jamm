@@ -25,6 +25,7 @@ import { versetRubrique } from '@/features/rubriques/versetsRubriques';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Zakat indicative : montant estimé, échéance de l'année lunaire, détail du calcul, rappel et versement. */
 // Verset du Coran de la rubrique : données embarquées, lues une fois.
@@ -82,7 +83,7 @@ export default function Zakat() {
       budgetModifie();
       afficher({ texte: message, icone: 'check' });
     } catch (erreur: unknown) {
-      console.error('Zakat non modifiée', erreur);
+      console.error('Zakat non modifiée', erreurPourJournal(erreur));
       setEchec(true);
     }
     setEnvoi(false);
@@ -105,7 +106,7 @@ export default function Zakat() {
         icone: resultat === 'programme' ? 'bell' : 'info',
       });
     } catch (erreur: unknown) {
-      console.error('Rappel de zakat non programmé', erreur);
+      console.error('Rappel de zakat non programmé', erreurPourJournal(erreur));
       setEchec(true);
     }
   };

@@ -26,6 +26,7 @@ import { useToast } from '@/ui/Toast';
 import { EnteteRetour } from '@/ui/EnteteRetour';
 import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Ajouter une dette, ou la corriger (`?id=`) : sens, personne, montant, échéance et note. */
 export default function NouvelleDette() {
@@ -80,7 +81,7 @@ export default function NouvelleDette() {
       if (erreur instanceof SaisieInvalide && erreur.cle === 'montantSousRembourse' && dette) {
         setEchec(t('dettes.montantSousRembourse', { montant: formatMontant(dette.rembourse, devise) }));
       } else {
-        console.error('Dette non enregistrée', erreur);
+        console.error('Dette non enregistrée', erreurPourJournal(erreur));
         setEchec(t('etats.erreurTexte'));
       }
       setEnvoi(false);

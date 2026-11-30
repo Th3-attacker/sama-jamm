@@ -10,6 +10,7 @@ import { formatMontant, type Devise } from '@/lib/montant';
 import { useReglages } from '@/stores/reglages';
 
 import { doitReverrouiller, montantAffiche } from './verrouLogique';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 type EtatVerrou = {
   deverrouille: boolean;
@@ -92,7 +93,7 @@ export function useSurveillanceVerrou(): void {
       } else if (actif) await ScreenCapture.preventScreenCaptureAsync('verrou-budget');
       else await ScreenCapture.allowScreenCaptureAsync('verrou-budget');
     };
-    appliquer().catch((erreur: unknown) => console.warn('Protection de l’aperçu indisponible', erreur));
+    appliquer().catch((erreur: unknown) => console.warn('Protection de l’aperçu indisponible', erreurPourJournal(erreur)));
     // Désactiver le verrou le redemande à la prochaine activation.
     if (!actif) useEtatVerrou.setState({ deverrouille: false });
   }, [actif]);

@@ -22,6 +22,7 @@ import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Mes biens : base du nisab, prix du gramme, ce que je possède et ce qui est à déduire. */
 export default function BiensZakat() {
@@ -73,7 +74,7 @@ export default function BiensZakat() {
       budgetModifie();
       afficher({ texte: t('zakat.enregistre'), icone: 'check' });
     } catch (erreur: unknown) {
-      console.error('Réglage de zakat non enregistré', erreur);
+      console.error('Réglage de zakat non enregistré', erreurPourJournal(erreur));
       setEchec(true);
     }
     setEnvoi(false);

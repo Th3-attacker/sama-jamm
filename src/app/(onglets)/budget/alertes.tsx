@@ -15,6 +15,7 @@ import { ListGroup } from '@/ui/ListGroup';
 import { ListItem } from '@/ui/ListItem';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { Switch } from '@/ui/Switch';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Planche « Budget · alertes » : un interrupteur, le seuil (70, 85 ou 90 %) et ce que les messages font ou ne font pas. */
 export default function Alertes() {
@@ -36,7 +37,7 @@ export default function Alertes() {
     try {
       await depot.reglerAlertes(carnet, { actif: suivant.actif, seuil: suivant.seuil });
     } catch (erreur: unknown) {
-      console.error('Alertes non réglées', erreur);
+      console.error('Alertes non réglées', erreurPourJournal(erreur));
     } finally {
       budgetModifie();
     }

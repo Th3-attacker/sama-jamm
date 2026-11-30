@@ -17,6 +17,7 @@ import { useToast } from '@/ui/Toast';
 import { useFormatMontant } from './verrou';
 import type { Carnet, Compte, Depot } from './depot';
 import { budgetModifie } from './useBudget';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 type Props = { ouvert: boolean; onFermer: () => void; carnet: Carnet; depot: Depot; comptes: Compte[] };
 
@@ -63,7 +64,7 @@ export function FeuilleRevenu({ ouvert, onFermer, carnet, depot, comptes }: Prop
       fermer();
       router.push('/budget/paie');
     } catch (erreur: unknown) {
-      console.error('Revenu non enregistré', erreur);
+      console.error('Revenu non enregistré', erreurPourJournal(erreur));
       setEchec(true);
     } finally {
       setEnvoi(false);

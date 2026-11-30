@@ -2,13 +2,14 @@
 import { File, Paths } from 'expo-file-system';
 
 import { nomsExportsCsvRecents } from './nomsExportCsv';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Efface un fichier du cache ; un échec est signalé sans bloquer (le système vide aussi le cache). */
 export function effacerFichierCache(f: File): void {
   try {
     if (f.exists) f.delete();
   } catch (erreur: unknown) {
-    console.warn('Fichier du cache non effacé', erreur);
+    console.warn('Fichier du cache non effacé', erreurPourJournal(erreur));
   }
 }
 
@@ -17,7 +18,7 @@ function effacerNomDansCache(nom: string): void {
   try {
     effacerFichierCache(new File(Paths.cache, nom));
   } catch (erreur: unknown) {
-    console.warn('Fichier du cache non retrouvé', erreur);
+    console.warn('Fichier du cache non retrouvé', erreurPourJournal(erreur));
   }
 }
 

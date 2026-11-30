@@ -21,6 +21,7 @@ import { EnteteRetour } from '@/ui/EnteteRetour';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, rayon, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 type Feuille = { mode: 'ajout' } | { mode: 'taux'; cible: Devise } | null;
 
 /** Devise du carnet : la liste, l'ajout d'une devise personnelle et le changement avec un taux de conversion. */
@@ -61,7 +62,7 @@ export default function EcranDevise() {
       budgetModifie();
       afficher({ texte: t('devise.changee', { devise: libelle(feuille.cible).nom }), icone: 'check' });
     } catch (erreur: unknown) {
-      if (!(erreur instanceof SaisieInvalide)) console.error('Devise non changée', erreur);
+      if (!(erreur instanceof SaisieInvalide)) console.error('Devise non changée', erreurPourJournal(erreur));
       setEchec(true);
     } finally {
       setEnvoi(false);
@@ -80,7 +81,7 @@ export default function EcranDevise() {
       budgetModifie();
       afficher({ texte: t('devise.nouveauFait', { devise: libelle(cible).nom }), icone: 'check' });
     } catch (erreur: unknown) {
-      if (!(erreur instanceof SaisieInvalide)) console.error('Nouveau carnet non ouvert', erreur);
+      if (!(erreur instanceof SaisieInvalide)) console.error('Nouveau carnet non ouvert', erreurPourJournal(erreur));
       setConfirmerNouveau(false);
       setEchec(true);
     } finally {

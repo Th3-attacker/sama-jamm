@@ -11,6 +11,7 @@ import { EmptyState } from '@/ui/EmptyState';
 
 import { reinitialiserBudget } from './db';
 import { budgetModifie, oublierDepot, type EtatBudget } from './useBudget';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /**
  * Ce qu'affiche un écran du budget tant que ses données ne sont pas prêtes.
@@ -92,7 +93,7 @@ export function EtatsBudget({ etat }: { etat: EtatBudget<unknown> }) {
               budgetModifie();
             })
             .catch((erreur: unknown) => {
-              console.error('Remise à zéro du budget impossible', erreur);
+              console.error('Remise à zéro du budget impossible', erreurPourJournal(erreur));
               setEchec(true);
             });
         }}>

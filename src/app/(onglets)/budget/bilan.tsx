@@ -21,6 +21,7 @@ import { TopBar } from '@/ui/TopBar';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 const CHOIX: readonly ChoixBilan[] = ['reporter', 'epargner', 'sadaqa'];
 
 /** Bilan du cycle terminé : pour le reste de chaque enveloppe, reporter (défaut), épargner ou donner en sadaqa. */
@@ -72,7 +73,7 @@ export default function Bilan() {
       afficher({ texte: t('budget.cycleClos'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Cycle non clos', erreur);
+      console.error('Cycle non clos', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

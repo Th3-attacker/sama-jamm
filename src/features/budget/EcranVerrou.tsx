@@ -10,6 +10,7 @@ import { Etoile } from '@/ui/Etoile';
 import { Icon } from '@/ui/Icon';
 
 import { rayon } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 const TAILLE_ETOILE = 88;
 
 type Props = { deverrouiller: () => Promise<boolean> };
@@ -26,7 +27,7 @@ export function EcranVerrou({ deverrouiller }: Props) {
     deverrouiller()
       .then((ok) => setEchec(!ok))
       .catch((erreur: unknown) => {
-        console.warn('Déverrouillage impossible', erreur);
+        console.warn('Déverrouillage impossible', erreurPourJournal(erreur));
         setEchec(true);
       });
   };

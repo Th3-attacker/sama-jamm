@@ -22,6 +22,7 @@ import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 type Mode = 'fixe' | 'libre';
 
 /** Créer un objectif, ou le corriger (`?id=`) : nom, intention, montant visé et versement à chaque paie. */
@@ -101,7 +102,7 @@ export default function EcranObjectif() {
       afficher({ texte: t('epargne.objectifEnregistre'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Objectif non enregistré', erreur);
+      console.error('Objectif non enregistré', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

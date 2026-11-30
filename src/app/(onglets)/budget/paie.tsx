@@ -20,6 +20,7 @@ import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 /** Jour de paie : le revenu reçu, mettre de côté d'abord, puis répartir entre les enveloppes. */
 export default function JourDePaie() {
   const { t } = useTranslation();
@@ -96,7 +97,7 @@ export default function JourDePaie() {
       afficher({ texte: t('budget.paieEnregistree'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Jour de paie non enregistré', erreur);
+      console.error('Jour de paie non enregistré', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

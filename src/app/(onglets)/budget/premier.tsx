@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 /** Premier budget : devise, jour de paie, revenu du cycle, enveloppes de départ et leurs plafonds. */
 export default function PremierBudget() {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ export default function PremierBudget() {
       .then((liste) => {
         if (actif && liste.length > 0) setDevises(liste);
       })
-      .catch((erreur: unknown) => console.warn('Devises non lues', erreur));
+      .catch((erreur: unknown) => console.warn('Devises non lues', erreurPourJournal(erreur)));
     return () => {
       actif = false;
     };
@@ -83,7 +84,7 @@ export default function PremierBudget() {
       budgetModifie();
       router.replace('/budget');
     } catch (erreur: unknown) {
-      if (!(erreur instanceof SaisieInvalide)) console.error('Création du budget impossible', erreur);
+      if (!(erreur instanceof SaisieInvalide)) console.error('Création du budget impossible', erreurPourJournal(erreur));
       setErreurGenerale(true);
       setEnvoi(false);
     }

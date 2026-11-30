@@ -20,6 +20,7 @@ import { useToast } from '@/ui/Toast';
 import { TopBar } from '@/ui/TopBar';
 import { EvitementClavier } from '@/ui/EvitementClavier';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 const estMetal = (t: TypeBien) => t === 'or' || t === 'argent';
 
@@ -73,7 +74,7 @@ export default function BienZakat() {
       afficher({ texte: message, icone });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Bien de zakat non enregistré', erreur);
+      console.error('Bien de zakat non enregistré', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

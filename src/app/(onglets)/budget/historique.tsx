@@ -21,6 +21,7 @@ import { ListGroup } from '@/ui/ListGroup';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 const FILTRES: readonly FiltreHistorique[] = ['tout', 'depenses', 'revenus'];
 /** Planche « MajGesteBudget » : une suppression se défait pendant 5 secondes. */
 const DELAI_ANNULATION = 5000;
@@ -46,7 +47,7 @@ export default function Historique() {
     return () => {
       attentes.forEach(({ minuterie, valider }) => {
         clearTimeout(minuterie);
-        valider().catch((erreur: unknown) => console.error('Opération non supprimée', erreur));
+        valider().catch((erreur: unknown) => console.error('Opération non supprimée', erreurPourJournal(erreur)));
       });
       attentes.clear();
     };
@@ -69,13 +70,13 @@ export default function Historique() {
           await depot.supprimerOperation(carnet, id);
           budgetModifie();
         } catch (erreur: unknown) {
-          console.error('Opération non supprimée', erreur);
+          console.error('Opération non supprimée', erreurPourJournal(erreur));
           retirerMasque(id);
           afficher({ texte: t('etats.erreurTexte'), icone: 'alert' });
         }
       };
       const minuterie = setTimeout(() => {
-        valider().catch((erreur: unknown) => console.error('Opération non supprimée', erreur));
+        valider().catch((erreur: unknown) => console.error('Opération non supprimée', erreurPourJournal(erreur)));
       }, DELAI_ANNULATION);
       enAttente.current.set(id, { minuterie, valider });
       afficher({

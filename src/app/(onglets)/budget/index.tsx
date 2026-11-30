@@ -32,6 +32,7 @@ import { versetRubrique } from '@/features/rubriques/versetsRubriques';
 import { useDessousOutil, useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { espace, interlignes, rayon, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 // Verset du Coran de la rubrique : données embarquées, lues une fois.
 const verset = versetRubrique('budget');
 
@@ -109,7 +110,7 @@ export default function Budget() {
       setFeuille(false);
       budgetModifie();
     } catch (erreur: unknown) {
-      console.error('Enveloppe non ajoutée', erreur);
+      console.error('Enveloppe non ajoutée', erreurPourJournal(erreur));
       setEchec(true);
     }
   };
@@ -119,7 +120,7 @@ export default function Budget() {
     try {
       await etat.depot.fermerAlerte(carnet, a.enveloppeId, a.niveau);
     } catch (erreur: unknown) {
-      console.error('Alerte non fermée', erreur);
+      console.error('Alerte non fermée', erreurPourJournal(erreur));
     } finally {
       budgetModifie();
     }

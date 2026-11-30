@@ -28,6 +28,7 @@ import { EnteteRetour } from '@/ui/EnteteRetour';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 /** Une enveloppe du cycle en cours : plafond, dépensé, reste, dépenses ; modifier le plafond, renommer, supprimer. */
 export default function EcranEnveloppe() {
   const { t, i18n } = useTranslation();
@@ -79,7 +80,7 @@ export default function EcranEnveloppe() {
       setFeuille(null);
       budgetModifie();
     } catch (erreur: unknown) {
-      console.error('Enveloppe non modifiée', erreur);
+      console.error('Enveloppe non modifiée', erreurPourJournal(erreur));
       setEchec(true);
     }
   };
@@ -91,7 +92,7 @@ export default function EcranEnveloppe() {
       budgetModifie();
       afficher({ texte: t('budget.enveloppeRestauree'), icone: 'check' });
     } catch (erreur: unknown) {
-      console.error('Enveloppe non restaurée', erreur);
+      console.error('Enveloppe non restaurée', erreurPourJournal(erreur));
       setEchec(true);
     }
   };
@@ -101,7 +102,7 @@ export default function EcranEnveloppe() {
     try {
       setSuppression(await depot.depensesDeLEnveloppe(carnet, e.id));
     } catch (erreur: unknown) {
-      console.error('Dépenses de l’enveloppe illisibles', erreur);
+      console.error('Dépenses de l’enveloppe illisibles', erreurPourJournal(erreur));
       setEchec(true);
     }
   };
@@ -114,7 +115,7 @@ export default function EcranEnveloppe() {
       afficher({ texte: t('budget.enveloppeSupprimee'), icone: 'trash' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Enveloppe non supprimée', erreur);
+      console.error('Enveloppe non supprimée', erreurPourJournal(erreur));
       setEchec(true);
     }
   };

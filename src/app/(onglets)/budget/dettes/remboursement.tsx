@@ -24,6 +24,7 @@ import { useToast } from '@/ui/Toast';
 import { EnteteRetour } from '@/ui/EnteteRetour';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
+import { erreurPourJournal } from '@/lib/nomErreur';
 type ChoixJour = 'aujourdhui' | 'hier' | 'autre';
 
 /** Enregistrer un remboursement d'une dette (jamais plus que le reste), ou faire remise du reste. */
@@ -72,7 +73,7 @@ export default function Remboursement() {
       afficher({ texte: solde ? t('dettes.detteSoldee') : t('dettes.paiementEnregistre'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Remboursement non enregistré', erreur);
+      console.error('Remboursement non enregistré', erreurPourJournal(erreur));
       setEchec(true);
       setEnvoi(false);
     }

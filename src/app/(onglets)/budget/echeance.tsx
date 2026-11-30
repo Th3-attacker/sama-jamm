@@ -25,6 +25,7 @@ import { RadioGroup } from '@/ui/RadioGroup';
 import { SegmentedControl } from '@/ui/SegmentedControl';
 import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 /** Planche « Budget · nouvelle échéance » : nom, montant, prochaine date, répétition, enveloppe et compte. `?id=` la corrige. */
 export default function Echeance() {
@@ -93,7 +94,7 @@ export default function Echeance() {
       afficher({ texte: t('avenir.enregistree'), icone: 'check' });
       router.back();
     } catch (erreur: unknown) {
-      if (!(erreur instanceof SaisieInvalide)) console.error('Échéance non enregistrée', erreur);
+      if (!(erreur instanceof SaisieInvalide)) console.error('Échéance non enregistrée', erreurPourJournal(erreur));
       setEchec(t('etats.erreurTexte'));
       setEnvoi(false);
     }
@@ -108,7 +109,7 @@ export default function Echeance() {
       afficher({ texte: t('avenir.supprimee'), icone: 'trash' });
       router.back();
     } catch (erreur: unknown) {
-      console.error('Échéance non supprimée', erreur);
+      console.error('Échéance non supprimée', erreurPourJournal(erreur));
       setEchec(t('etats.erreurTexte'));
     }
   };

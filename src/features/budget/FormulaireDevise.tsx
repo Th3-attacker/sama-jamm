@@ -12,6 +12,7 @@ import { TextField } from '@/ui/TextField';
 
 import { apercuDevise, NOM_DEVISE_MAX, SYMBOLE_DEVISE_MAX } from './devises';
 import { depotBudget } from './useBudget';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 const DECIMALES = [0, 1, 2] as const;
 
@@ -53,7 +54,7 @@ export function FormulaireDevise({ onAjoutee }: { onAjoutee: (devise: Devise) =>
       const depot = await depotBudget();
       onAjoutee(await depot.ajouterDevise({ nom, symbole, position, decimales }));
     } catch (erreur: unknown) {
-      console.error('Devise non ajoutée', erreur);
+      console.error('Devise non ajoutée', erreurPourJournal(erreur));
       setEchec(true);
     } finally {
       setEnvoi(false);

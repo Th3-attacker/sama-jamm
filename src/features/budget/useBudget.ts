@@ -10,6 +10,7 @@ import { uuidV7 } from '@/lib/uuid';
 import { ChiffrementIndisponible } from './chiffrement';
 import { BudgetIllisible, budgetDb } from './db';
 import { creerDepot, type Carnet, type Depot, type Parametre, type Sql } from './depot';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 function sqlExpo(db: SQLiteDatabase): Sql {
   const p = (ps: Parametre[]) => ps as SQLiteBindValue[];
@@ -98,13 +99,13 @@ export function useBudget<T>(lire: (depot: Depot, carnet: Carnet) => Promise<T>,
       } catch (erreur: unknown) {
         if (!actif) return;
         if (erreur instanceof ChiffrementIndisponible) {
-          console.error('SQLCipher absent : budget non ouvert', erreur);
+          console.error('SQLCipher absent : budget non ouvert', erreurPourJournal(erreur));
           setEtat({ etat: 'chiffrement' });
         } else if (erreur instanceof BudgetIllisible) {
-          console.error('Budget illisible', erreur.cause);
+          console.error('Budget illisible', erreurPourJournal(erreur.cause));
           setEtat({ etat: 'illisible' });
         } else {
-          console.error('Lecture du budget impossible', erreur);
+          console.error('Lecture du budget impossible', erreurPourJournal(erreur));
           setEtat({ etat: 'erreur' });
         }
       }

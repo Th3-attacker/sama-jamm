@@ -35,6 +35,7 @@ import { TextField } from '@/ui/TextField';
 import { useToast } from '@/ui/Toast';
 import { TopBar } from '@/ui/TopBar';
 import { useMargeBasse } from '@/features/ecouter/placeMiniLecteur';
+import { erreurPourJournal } from '@/lib/nomErreur';
 
 type Feuille = { mode: 'sauvegarde' } | { mode: 'restauration'; uri: string; nom: string } | null;
 type Erreur = 'motDePasse' | 'incompatible' | 'generale' | null;
@@ -130,7 +131,7 @@ export default function EcranSauvegarde() {
       );
       await partagerCsv(csv, t('budget.exportCsv'));
     } catch (e: unknown) {
-      console.error('Export CSV impossible', e);
+      console.error('Export CSV impossible', erreurPourJournal(e));
       afficher({ texte: t('etats.erreurTexte'), icone: 'alert' });
     } finally {
       setEnvoi(false);
@@ -143,7 +144,7 @@ export default function EcranSauvegarde() {
       const choix = await choisirSauvegarde();
       if (choix) ouvrir({ mode: 'restauration', ...choix });
     } catch (e: unknown) {
-      console.error('Choix de la sauvegarde impossible', e);
+      console.error('Choix de la sauvegarde impossible', erreurPourJournal(e));
       afficher({ texte: t('etats.erreurTexte'), icone: 'alert' });
     }
   };
@@ -184,13 +185,13 @@ export default function EcranSauvegarde() {
     try {
       await reinitialiserBudget();
       // Le rappel de zakat appartenait à l'ancien budget ; s'il ne s'annule pas, le budget est tout de même effacé.
-      await annulerRappelZakat().catch((e: unknown) => console.warn('Rappel de zakat non annulé', e));
+      await annulerRappelZakat().catch((e: unknown) => console.warn('Rappel de zakat non annulé', erreurPourJournal(e)));
       oublierDepot();
       budgetModifie();
       afficher({ texte: t('sauvegarde.recommencee'), icone: 'check' });
       router.replace('/budget');
     } catch (e: unknown) {
-      console.error('Remise à zéro du budget impossible', e);
+      console.error('Remise à zéro du budget impossible', erreurPourJournal(e));
       afficher({ texte: t('etats.erreurTexte'), icone: 'alert' });
     } finally {
       setEnvoi(false);
