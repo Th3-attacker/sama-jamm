@@ -169,7 +169,29 @@ const V4 = `
 ALTER TABLE reglages_alertes ADD COLUMN actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1));
 `;
 
+// Version 5 : « À venir », les dépenses qui reviennent (loyer, factures, abonnements). `jour` est la prochaine date ;
+// payer une échéance crée une dépense, puis avance `jour` (ou archive l'échéance si elle ne se répète pas).
+// `jour_du_mois` garde le jour voulu (le 31) quand un mois court le ramène au 28. `jour_precedent` et `derniere_operation_id` servent à annuler le dernier paiement ; sans clé étrangère sur
+// l'opération, pour qu'effacer une dépense ne soit jamais bloqué. Aucun rappel : rien n'est planifié hors de l'app.
+const V5 = `
+CREATE TABLE echeances (
+  id TEXT PRIMARY KEY,
+  carnet_id TEXT NOT NULL REFERENCES carnets,
+  nom TEXT NOT NULL,
+  montant INTEGER NOT NULL CHECK (montant > 0),
+  jour TEXT NOT NULL,
+  jour_du_mois INTEGER NOT NULL CHECK (jour_du_mois BETWEEN 1 AND 31),
+  repetition TEXT NOT NULL DEFAULT 'jamais' CHECK (repetition IN ('jamais','semaine','mois')),
+  enveloppe_id TEXT REFERENCES enveloppes,
+  compte_id TEXT REFERENCES comptes,
+  jour_precedent TEXT,
+  derniere_operation_id TEXT,
+  archivee INTEGER NOT NULL DEFAULT 0 CHECK (archivee IN (0,1)),
+  cree_le TEXT NOT NULL
+);
+`;
+
 /** Version 1 à la première, puis une entrée par évolution du schéma. */
-export const migrations: readonly string[] = [V1, V2, V3, V4];
+export const migrations: readonly string[] = [V1, V2, V3, V4, V5];
 
 export const VERSION_SCHEMA = migrations.length;

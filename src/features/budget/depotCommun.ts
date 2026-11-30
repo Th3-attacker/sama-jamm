@@ -36,7 +36,10 @@ export type CleSaisie =
   | 'deviseInvalide'
   | 'deviseInconnue'
   | 'memeDevise'
-  | 'tauxInvalide';
+  | 'tauxInvalide'
+  | 'echeanceInconnue'
+  | 'repetitionInvalide'
+  | 'aucunPaiementAnnulable';
 
 /** Erreur de saisie que l'écran peut expliquer (clé i18n dans `cle`). */
 export class SaisieInvalide extends Error {

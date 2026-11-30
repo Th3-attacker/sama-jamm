@@ -37,6 +37,7 @@ test("le schéma s'applique en entier sur une base vide", () => {
       'cycles',
       'dettes',
       'devises',
+      'echeances',
       'enveloppes',
       'objectifs',
       'operations',

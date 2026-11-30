@@ -12,6 +12,7 @@ import { NOM_ENVELOPPE_MAX, nonReparti, type AlerteBudget } from '@/features/bud
 import { EtatsBudget } from '@/features/budget/EtatsBudget';
 import { FeuilleRevenu } from '@/features/budget/FeuilleRevenu';
 import { budgetModifie, useBudget } from '@/features/budget/useBudget';
+import { nombreProches } from '@/features/budget/echeances';
 import { cleJour, formatJourCle } from '@/lib/dates';
 import { lireMontantFacultatif } from '@/lib/montant';
 import { echelleMax } from '@/theme/typographie';
@@ -60,6 +61,7 @@ export default function Budget() {
     bilan: await depot.bilanAFaire(carnet),
     dettes: await depot.dettes(carnet, 'ouvertes'),
     alertes: (await depot.alertes(carnet)).alertes,
+    echeances: await depot.echeances(carnet),
   }));
   // Feuille « Ajouter une enveloppe » : nom et plafond.
   const [feuille, setFeuille] = useState(false);
@@ -78,7 +80,8 @@ export default function Budget() {
   }
 
   const { carnet } = etat;
-  const { mois, archivees, comptes, bilan, dettes, alertes } = etat.donnees;
+  const { mois, archivees, comptes, bilan, dettes, alertes, echeances } = etat.donnees;
+  const proches = nombreProches(echeances, cleJour(new Date()));
   const devise = carnet.devise;
   const f = (m: number) => formatMontant(m, devise);
   const aujourdhui = cleJour(new Date());
@@ -306,6 +309,34 @@ export default function Budget() {
             </Text>
             <Text {...surTexte} style={[corps14, { color: couleurs.encre3, fontVariant: ['tabular-nums'] }]}>
               {`${t('dettes.onMeDoit')} ${f(resume.onMeDoit)} · ${t('dettes.jeDois')} ${f(resume.jeDois)}`}
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={couleurs.encre3} />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('avenir.titre')} : ${proches > 0 ? t('avenir.carteProches', { count: proches }) : t('avenir.carteVide')}`}
+          android_ripple={{ color: couleurs.emeraudeDoux }}
+          onPress={() => router.push('/budget/avenir')}
+          style={({ pressed }) => [
+            styles.carteDettes,
+            {
+              gap: espace.espace3,
+              paddingVertical: espace.espace3,
+              paddingHorizontal: espace.espace4,
+              borderRadius: rayon.rayonCarte,
+              backgroundColor: couleurs.surface,
+              borderColor: couleurs.ligne,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}>
+          <View style={{ flex: 1, gap: espace.espace2 }}>
+            <Text {...surTexte} style={[typographie.corps, styles.gras, { color: couleurs.encre }]}>
+              {t('avenir.titre')}
+            </Text>
+            <Text {...surTexte} style={[corps14, { color: couleurs.encre3 }]}>
+              {proches > 0 ? t('avenir.carteProches', { count: proches }) : t('avenir.carteVide')}
             </Text>
           </View>
           <Icon name="chevron-right" size={18} color={couleurs.encre3} />

@@ -8,6 +8,7 @@ import { enFileUnique, montantValide, SaisieInvalide, type Contexte, type Outils
 import { methodesDettes } from './depotDettes.ts';
 import { methodesDevises } from './depotDevises.ts';
 import { methodesAlertes } from './depotAlertes.ts';
+import { methodesEcheances } from './depotEcheances.ts';
 import { methodesRapports } from './depotRapports.ts';
 import { methodesEpargne } from './depotEpargne.ts';
 import { methodesZakat } from './depotZakat.ts';
@@ -17,6 +18,7 @@ import type { LigneExport } from './exportCsv.ts';
 export { SaisieInvalide, type Parametre, type Sql } from './depotCommun.ts';
 export type { DetailDette, Dette, PaiementDette, SaisieDette } from './depotDettes.ts';
 export type { AlerteBudget, AlertesBudget, ReglagesAlertes } from './depotAlertes.ts';
+export type { Echeance, NouvelleEcheance, ResultatPaiement } from './depotEcheances.ts';
 export type { CycleRapport, EnveloppeRapport, Rapports } from './depotRapports.ts';
 export type { DetailObjectif, Epargne, Objectif, SaisieObjectif } from './depotEpargne.ts';
 export {
@@ -583,6 +585,8 @@ export function creerDepot(sql: Sql, outils: Outils) {
         await sql.executer('DELETE FROM operations WHERE enveloppe_id = ? AND carnet_id = ?', id, carnet.id);
         await sql.executer('DELETE FROM plafonds WHERE enveloppe_id = ?', id);
         await sql.executer('DELETE FROM alertes_vues WHERE enveloppe_id = ?', id);
+        // Les échéances qui visaient cette enveloppe restent, sans enveloppe : on la choisit au prochain paiement.
+        await sql.executer('UPDATE echeances SET enveloppe_id = NULL WHERE enveloppe_id = ?', id);
         await sql.executer('DELETE FROM enveloppes WHERE id = ? AND carnet_id = ?', id, carnet.id);
       });
     },
@@ -846,6 +850,7 @@ export function creerDepot(sql: Sql, outils: Outils) {
     ...methodesDevises(contexte),
     ...methodesRapports(contexte),
     ...methodesAlertes(contexte),
+    ...methodesEcheances(contexte),
   });
 }
 
