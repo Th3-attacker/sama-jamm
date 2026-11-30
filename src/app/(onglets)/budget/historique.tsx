@@ -11,7 +11,6 @@ import { budgetModifie, useBudget } from '@/features/budget/useBudget';
 import { cleJour, formatJourCle } from '@/lib/dates';
 import { echelleMax } from '@/theme/typographie';
 import { useTheme } from '@/theme/useTheme';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/ui/Chip';
 import { EmptyState } from '@/ui/EmptyState';
 import { LigneBalayable } from '@/ui/LigneBalayable';
@@ -33,7 +32,6 @@ export default function Historique() {
   const formatMontant = useFormatMontant();
   const { couleurs, espace, typographie, ligne } = useTheme();
   const marge = useMargeBasse();
-  const insets = useSafeAreaInsets();
   const { afficher } = useToast();
   const [filtre, setFiltre] = useState<FiltreHistorique>('tout');
   const etat = useBudget((depot, carnet) => depot.historique(carnet, filtre), filtre);
@@ -259,8 +257,8 @@ export default function Historique() {
           </ListGroup>
         )}
         contentContainerStyle={{
+          // Pas de marge du haut ici : `EnteteRetour` pose déjà la zone sûre + 8, comme sur Jour de paie et Épargne.
           paddingHorizontal: espace.espace6,
-          paddingTop: insets.top + espace.espace2,
           paddingBottom: espace.espace8 + marge,
         }}
       />

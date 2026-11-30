@@ -1,10 +1,12 @@
-// Ligne de liste qu'on balaie vers la fin de ligne (gauche en français, droite en arabe) pour faire apparaître des actions.
+// Ligne de liste qu'on balaie vers la gauche, en français comme en arabe, pour faire apparaître des actions à droite.
+// En arabe le geste de retour de l'écran est vers la droite : le balayage de la ligne ne doit pas lui ressembler.
 // Balayage complet : la dernière action est lancée. Les mêmes actions sont proposées aux lecteurs d'écran
 // (`accessibilityActions`), sans geste. Fait avec les seules API de React Native (planche « MajGesteBudget »).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, I18nManager, PanResponder, type PanResponderInstance, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, type PanResponderInstance, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useMouvementReduit } from '@/hooks/useMouvementReduit';
+import { useSens } from '@/i18n/useSens';
 import { dureeAnimation } from '@/lib/animation';
 import { echelleMax } from '@/theme/typographie';
 import { useTheme } from '@/theme/useTheme';
@@ -33,7 +35,10 @@ const SEUIL_COMPLET = 0.6;
 
 export function LigneBalayable({ actions, children }: LigneBalayableProps) {
   const { couleurs, typographie } = useTheme();
-  const sens = I18nManager.isRTL ? 1 : -1;
+  // Toujours vers la gauche (décalage négatif), dans les deux langues. En arabe, les actions se posent donc côté droit de
+  // l'écran (le début de ligne) et gardent l'ordre visuel du français, la dernière (supprimer) au bord.
+  const arabe = useSens() === 'rtl';
+  const sens = -1;
   const largeurActions = LARGEUR_ACTION * actions.length;
   const [x] = useState(() => new Animated.Value(0));
   const reduit = useMouvementReduit();
@@ -102,7 +107,7 @@ export function LigneBalayable({ actions, children }: LigneBalayableProps) {
       onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
       style={styles.rangee}>
       {/* Actions derrière la ligne, côté fin. */}
-      <View style={[styles.actions, { width: largeurActions }]}>
+      <View style={[styles.actions, arabe ? styles.actionsArabe : styles.actionsFrancais, { width: largeurActions }]}>
         {actions.map((a) => (
           <Pressable
             key={a.nom}
@@ -134,6 +139,9 @@ export function LigneBalayable({ actions, children }: LigneBalayableProps) {
 
 const styles = StyleSheet.create({
   rangee: { overflow: 'hidden' },
-  actions: { position: 'absolute', top: 0, bottom: 0, end: 0, flexDirection: 'row' },
+  actions: { position: 'absolute', top: 0, bottom: 0 },
+  // Toujours à droite de l'écran : fin de ligne en français, début de ligne en arabe (ordre visuel gardé).
+  actionsFrancais: { end: 0, flexDirection: 'row' },
+  actionsArabe: { start: 0, flexDirection: 'row-reverse' },
   action: { alignItems: 'center', justifyContent: 'center', gap: 2 },
 });
