@@ -1,5 +1,21 @@
 # Notes de version
 
+## 1.3.0 – mise à jour (**date À VALIDER**)
+
+### Français
+Le budget s'enrichit : des rapports sur vos six derniers cycles, des alertes quand une enveloppe approche de son plafond, une liste « À venir » pour ne pas oublier le loyer et les factures, et une copie automatique chiffrée chaque semaine, gardée sur votre téléphone. Ajoutez une dépense plus vite par un appui long sur l'icône, avec un widget et, sur iPhone, avec Siri. La carte de la prochaine prière de l'accueil est plus claire.
+
+### English (**to be reviewed**)
+The budget grows: reports on your last six cycles, alerts when an envelope nears its cap, an Upcoming list so rent and bills are not forgotten, and an encrypted automatic copy every week, kept on your phone. Add an expense faster with a long press on the icon, with a widget and, on iPhone, with Siri. The next prayer card on the home screen is clearer.
+
+### العربية (**تُراجَع**)
+تزداد الميزانية ثراءً: تقارير عن آخر ست فترات، وتنبيهات عند اقتراب الظرف من سقفه، وقائمة «القادم» حتى لا تنسى الإيجار والفواتير، ونسخة تلقائية مشفّرة كل أسبوع تبقى على هاتفك. أضف مصروفًا أسرع بالضغط المطوّل على الأيقونة وبأداة على الشاشة الرئيسية، وعلى الآيفون عبر سيري. وبطاقة الصلاة القادمة في الصفحة الرئيسية أوضح.
+
+### Wolof
+À rédiger par un locuteur wolof (**À VALIDER**).
+
+---
+
 ## 1.1.0 – mise à jour (**date À VALIDER**)
 
 ### Français
