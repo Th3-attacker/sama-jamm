@@ -198,11 +198,15 @@
           "enableAndroid": true
         }
       ],
-      "expo-quick-actions"
+      "expo-quick-actions",
+      "expo-app-intents"
     ],
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": true,
+      "inlineModules": {
+        "watchedDirectories": ["app-intents"]
+      }
     },
     "extra": {
       "eas": {

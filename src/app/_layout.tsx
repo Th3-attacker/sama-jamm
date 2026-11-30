@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, View } from 'react-native';
 
+import { ChargeurSiri } from '@/features/horsapp/ChargeurSiri';
 import { useRaccourcis } from '@/features/horsapp/useRaccourcis';
 import { useReplanification } from '@/features/priere/useReplanification';
 import { useSurveillanceVerrou } from '@/features/budget/verrou';
@@ -75,6 +76,7 @@ export default function RootLayout() {
       {/* Sens de lecture : il suit la langue (i18n) sans recharger l'app. Les fenêtres modales le reprennent seules. */}
       <View style={racine}>
       <ToastProvider>
+        <ChargeurSiri />
         <Stack screenOptions={{ headerShown: false }}>
           {/* Ajout de dépense : page ouverte en modale, fermée par la flèche de retour. */}
           <Stack.Screen name="budget-ajout" options={{ presentation: 'modal' }} />
