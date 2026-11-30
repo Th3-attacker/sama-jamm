@@ -86,6 +86,14 @@ export function formatMoisAnnee(mois: string, langue: string): string {
   );
 }
 
+/** « juin » (mois court) depuis une clé de jour « 2026-06-01 ». */
+export function formatMoisCourtCle(jour: string, langue: string): string {
+  const [a, m] = jour.split('-').map(Number);
+  return chiffresAffiches(
+    new Intl.DateTimeFormat(LOCALES[langue] ?? 'fr-FR', { month: 'short' }).format(new Date(a ?? 1970, (m ?? 1) - 1, 15)),
+  );
+}
+
 /** « 25 octobre » depuis une clé de jour « 2026-10-25 » (jour local). */
 export function formatJourCle(jour: string, langue: string): string {
   const [a, m, j] = jour.split('-').map(Number);

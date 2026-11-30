@@ -30,6 +30,7 @@ test("le schéma s'applique en entier sur une base vide", () => {
   assert.deepEqual(
     tables.map((t) => t.name),
     [
+      'alertes_vues',
       'biens_zakat',
       'carnets',
       'comptes',
@@ -41,6 +42,7 @@ test("le schéma s'applique en entier sur une base vide", () => {
       'operations',
       'paiements_dette',
       'plafonds',
+      'reglages_alertes',
       'zakat',
     ],
   );

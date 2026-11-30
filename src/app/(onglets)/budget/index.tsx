@@ -6,8 +6,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { basculerMontants, useEtatVerrou, useFormatMontant } from '@/features/budget/verrou';
 import { depassement, depenseDuJour, joursRestants, pasArrondi, resteAVivre } from '@/features/budget/cycle';
 import { iconeEnveloppe } from '@/features/budget/enveloppesDeDepart';
+import { SANS_CHIFFREMENT } from '@/features/budget/chiffrement';
 import { resumeDettes } from '@/features/budget/dettes';
-import { NOM_ENVELOPPE_MAX, nonReparti } from '@/features/budget/depot';
+import { NOM_ENVELOPPE_MAX, nonReparti, type AlerteBudget } from '@/features/budget/depot';
 import { EtatsBudget } from '@/features/budget/EtatsBudget';
 import { FeuilleRevenu } from '@/features/budget/FeuilleRevenu';
 import { budgetModifie, useBudget } from '@/features/budget/useBudget';
@@ -58,6 +59,7 @@ export default function Budget() {
     comptes: await depot.comptes(carnet.id),
     bilan: await depot.bilanAFaire(carnet),
     dettes: await depot.dettes(carnet, 'ouvertes'),
+    alertes: (await depot.alertes(carnet)).alertes,
   }));
   // Feuille « Ajouter une enveloppe » : nom et plafond.
   const [feuille, setFeuille] = useState(false);
@@ -76,7 +78,7 @@ export default function Budget() {
   }
 
   const { carnet } = etat;
-  const { mois, archivees, comptes, bilan, dettes } = etat.donnees;
+  const { mois, archivees, comptes, bilan, dettes, alertes } = etat.donnees;
   const devise = carnet.devise;
   const f = (m: number) => formatMontant(m, devise);
   const aujourdhui = cleJour(new Date());
@@ -110,6 +112,17 @@ export default function Budget() {
     }
   };
 
+  // Un message fermé ne revient plus dans ce cycle ; un échec est écrit dans la console, le budget se relit tel qu'il est.
+  const fermerAlerte = async (a: AlerteBudget) => {
+    try {
+      await etat.depot.fermerAlerte(carnet, a.enveloppeId, a.niveau);
+    } catch (erreur: unknown) {
+      console.error('Alerte non fermée', erreur);
+    } finally {
+      budgetModifie();
+    }
+  };
+
   const sousTitre = t('budget.cycle', {
     debut: formatJourCle(mois.cycle.debut, i18n.language),
     fin: formatJourCle(mois.cycle.fin, i18n.language),
@@ -123,7 +136,15 @@ export default function Budget() {
 
   return (
     <View style={[styles.ecran, { backgroundColor: couleurs.fond }]}>
-      <TopBar racine actions={[oeil]} />
+      {/* Comme « Lire » et « Prière » : le titre en 40/44 à gauche de la barre du haut, l'œil à droite. */}
+      <TopBar
+        gauche={
+          <Text accessibilityRole="header" maxFontSizeMultiplier={echelleMax.grand} style={[typographie.display, { color: couleurs.emeraude }]}>
+            {t('budget.titre')}
+          </Text>
+        }
+        actions={[oeil]}
+      />
       <ScrollView ref={defilement}
         contentContainerStyle={{
           ...colonne,
@@ -132,9 +153,6 @@ export default function Budget() {
         }}>
         <View style={[styles.entete, { gap: espace.espace3 }]}>
           <View style={styles.enteteTexte}>
-            <Text accessibilityRole="header" {...surTexte} style={[typographie.display, { color: couleurs.emeraude }]}>
-              {t('budget.titre')}
-            </Text>
             <View style={styles.sousTitre}>
               <Text {...surTexte} style={[corps14, { color: couleurs.encre3 }]}>
                 {`${sousTitre} · `}
@@ -162,6 +180,11 @@ export default function Budget() {
             </Text>
           </View>
         </View>
+        {SANS_CHIFFREMENT ? (
+          <Banner ton="attention" icone="alert" titre={t('budget.testNonChiffreTitre')}>
+            {t('budget.testNonChiffreTexte')}
+          </Banner>
+        ) : null}
         {/* Cycle précédent terminé mais pas clos : une invitation douce, jamais un blocage. */}
         {bilan ? (
           <Banner ton="info" action={{ label: t('budget.faireBilan'), onPress: () => router.push('/budget/bilan') }}>
@@ -171,6 +194,32 @@ export default function Budget() {
             })}
           </Banner>
         ) : null}
+        {/* Alertes de plafond : dans l'app seulement, une fois par cycle et par enveloppe, au plus deux à la fois. */}
+        {alertes.map((a) =>
+          a.niveau === 'depasse' ? (
+            <Banner
+              key={`${a.enveloppeId}:${a.niveau}`}
+              ton="erreur"
+              icone="alert"
+              titre={t('alertes.titreDepasse', { nom: a.nom })}
+              action={{
+                label: t('alertes.ajuster'),
+                onPress: () => router.push({ pathname: '/budget/enveloppe/[id]', params: { id: a.enveloppeId } }),
+              }}
+              onFermer={() => void fermerAlerte(a)}>
+              {t('alertes.texteDepasse', { ecart: f(a.ecart) })}
+            </Banner>
+          ) : (
+            <Banner
+              key={`${a.enveloppeId}:${a.niveau}`}
+              ton="attention"
+              icone="alert"
+              titre={t('alertes.titreSeuil', { nom: a.nom, pourcent: a.pourcent })}
+              onFermer={() => void fermerAlerte(a)}>
+              {t('alertes.texteSeuil', { reste: f(a.reste), count: a.joursRestants })}
+            </Banner>
+          ),
+        )}
         {/* La carte du haut ouvre la liste des revenus du cycle : ajouter, corriger ou supprimer un revenu. */}
         <Pressable
           accessibilityRole="button"
@@ -251,12 +300,68 @@ export default function Budget() {
               opacity: pressed ? 0.85 : 1,
             },
           ]}>
-          <View style={{ flex: 1, gap: espace.espace1 }}>
+          <View style={{ flex: 1, gap: espace.espace2 }}>
             <Text {...surTexte} style={[typographie.corps, styles.gras, { color: couleurs.encre }]}>
               {t('dettes.titre')}
             </Text>
             <Text {...surTexte} style={[corps14, { color: couleurs.encre3, fontVariant: ['tabular-nums'] }]}>
               {`${t('dettes.onMeDoit')} ${f(resume.onMeDoit)} · ${t('dettes.jeDois')} ${f(resume.jeDois)}`}
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={couleurs.encre3} />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('rapports.titre')} : ${t('rapports.ligneBudget')}`}
+          android_ripple={{ color: couleurs.emeraudeDoux }}
+          onPress={() => router.push('/budget/rapports')}
+          style={({ pressed }) => [
+            styles.carteDettes,
+            {
+              gap: espace.espace3,
+              paddingVertical: espace.espace3,
+              paddingHorizontal: espace.espace4,
+              borderRadius: rayon.rayonCarte,
+              backgroundColor: couleurs.surface,
+              borderColor: couleurs.ligne,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}>
+          <View style={{ flex: 1, gap: espace.espace2 }}>
+            <Text {...surTexte} style={[typographie.corps, styles.gras, { color: couleurs.encre }]}>
+              {t('rapports.titre')}
+            </Text>
+            <Text {...surTexte} style={[corps14, { color: couleurs.encre3 }]}>
+              {t('rapports.ligneBudget')}
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={couleurs.encre3} />
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('alertes.titre')} : ${t('alertes.ligneBudget')}`}
+          android_ripple={{ color: couleurs.emeraudeDoux }}
+          onPress={() => router.push('/budget/alertes')}
+          style={({ pressed }) => [
+            styles.carteDettes,
+            {
+              gap: espace.espace3,
+              paddingVertical: espace.espace3,
+              paddingHorizontal: espace.espace4,
+              borderRadius: rayon.rayonCarte,
+              backgroundColor: couleurs.surface,
+              borderColor: couleurs.ligne,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}>
+          <View style={{ flex: 1, gap: espace.espace2 }}>
+            <Text {...surTexte} style={[typographie.corps, styles.gras, { color: couleurs.encre }]}>
+              {t('alertes.titre')}
+            </Text>
+            <Text {...surTexte} style={[corps14, { color: couleurs.encre3 }]}>
+              {t('alertes.ligneBudget')}
             </Text>
           </View>
           <Icon name="chevron-right" size={18} color={couleurs.encre3} />

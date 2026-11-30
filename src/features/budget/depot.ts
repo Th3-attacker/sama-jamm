@@ -7,6 +7,8 @@ import { cycleDe, type Jour } from './cycle.ts';
 import { enFileUnique, montantValide, SaisieInvalide, type Contexte, type Outils, type Sql } from './depotCommun.ts';
 import { methodesDettes } from './depotDettes.ts';
 import { methodesDevises } from './depotDevises.ts';
+import { methodesAlertes } from './depotAlertes.ts';
+import { methodesRapports } from './depotRapports.ts';
 import { methodesEpargne } from './depotEpargne.ts';
 import { methodesZakat } from './depotZakat.ts';
 import type { LigneExport } from './exportCsv.ts';
@@ -14,6 +16,8 @@ import type { LigneExport } from './exportCsv.ts';
 // Les parties du dépôt gardent leurs types ici : les écrans importent tout depuis `depot`.
 export { SaisieInvalide, type Parametre, type Sql } from './depotCommun.ts';
 export type { DetailDette, Dette, PaiementDette, SaisieDette } from './depotDettes.ts';
+export type { AlerteBudget, AlertesBudget, ReglagesAlertes } from './depotAlertes.ts';
+export type { CycleRapport, EnveloppeRapport, Rapports } from './depotRapports.ts';
 export type { DetailObjectif, Epargne, Objectif, SaisieObjectif } from './depotEpargne.ts';
 export {
   LIBELLE_BIEN_MAX,
@@ -578,6 +582,7 @@ export function creerDepot(sql: Sql, outils: Outils) {
       await sql.transaction(async () => {
         await sql.executer('DELETE FROM operations WHERE enveloppe_id = ? AND carnet_id = ?', id, carnet.id);
         await sql.executer('DELETE FROM plafonds WHERE enveloppe_id = ?', id);
+        await sql.executer('DELETE FROM alertes_vues WHERE enveloppe_id = ?', id);
         await sql.executer('DELETE FROM enveloppes WHERE id = ? AND carnet_id = ?', id, carnet.id);
       });
     },
@@ -839,6 +844,8 @@ export function creerDepot(sql: Sql, outils: Outils) {
     ...methodesZakat(contexte),
     ...methodesDettes(contexte),
     ...methodesDevises(contexte),
+    ...methodesRapports(contexte),
+    ...methodesAlertes(contexte),
   });
 }
 

@@ -147,7 +147,29 @@ DROP TABLE cycles_garde;
 CREATE UNIQUE INDEX cycles_carnet_debut ON cycles (carnet_id, debut);
 `;
 
+// Version 3 : alertes de budget, dans l'app seulement. Le seuil choisi (70, 85 ou 90 %) par carnet ; l'absence de ligne
+// veut dire 85. `alertes_vues` retient le message déjà montré, par cycle et par enveloppe : un nouveau cycle repart de
+// zéro sans rien effacer. Création de tables seulement, rien de destructif.
+const V3 = `
+CREATE TABLE reglages_alertes (
+  carnet_id TEXT PRIMARY KEY REFERENCES carnets,
+  seuil INTEGER NOT NULL CHECK (seuil IN (70, 85, 90))
+);
+CREATE TABLE alertes_vues (
+  cycle_id TEXT NOT NULL REFERENCES cycles,
+  enveloppe_id TEXT NOT NULL REFERENCES enveloppes,
+  niveau TEXT NOT NULL CHECK (niveau IN ('seuil', 'depasse')),
+  vue_le TEXT NOT NULL,
+  PRIMARY KEY (cycle_id, enveloppe_id, niveau)
+);
+`;
+
+// Version 4 : l'interrupteur « Prévenir à l'approche du plafond » (1 = actif, par défaut). Ajout de colonne seulement.
+const V4 = `
+ALTER TABLE reglages_alertes ADD COLUMN actif INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1));
+`;
+
 /** Version 1 à la première, puis une entrée par évolution du schéma. */
-export const migrations: readonly string[] = [V1, V2];
+export const migrations: readonly string[] = [V1, V2, V3, V4];
 
 export const VERSION_SCHEMA = migrations.length;
