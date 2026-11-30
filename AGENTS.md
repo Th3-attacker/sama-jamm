@@ -119,7 +119,7 @@ Appliquer le choix par défaut indiqué, le signaler, ne pas aller plus loin :
 
 | Question | Par défaut |
 | --- | --- |
-| Sauvegarde du budget | Export manuel seul (CSV après confirmation, ou fichier chiffré par mot de passe) |
+| Sauvegarde du budget | Décidé le 30 novembre 2026 : copie automatique chiffrée, active par défaut (une par semaine à l'ouverture du budget, trois gardées sur le téléphone, désactivable). Export manuel conservé (CSV après confirmation, ou fichier chiffré par mot de passe). Aucune copie ne quitte le téléphone |
 | Mesures d'usage | Aucune |
 | Hébergement de l'audio | Garder ce qui existe ; ne pas migrer |
 | Mode page fidèle au Mushaf (police QCF ou images) | Garder le rendu existant |
