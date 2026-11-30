@@ -1,7 +1,6 @@
 // Copies automatiques du budget : création, lecture du contenu, restauration et déclenchement hebdomadaire.
 // Une copie est chiffrée avec la clé de ce téléphone (`sqlcipher_export`), sans mot de passe : elle se relit ici, pas
-// ailleurs. Rien ne quitte le téléphone. En mode test (Expo Go, développement), SQLCipher n'existe pas : la copie est
-// alors un simple fichier SQLite (`VACUUM INTO`), comme `budget-test.db`.
+// ailleurs. Rien ne quitte le téléphone.
 import { File } from 'expo-file-system';
 import { create } from 'zustand';
 
@@ -9,7 +8,6 @@ import { useReglages } from '@/stores/reglages';
 
 import { copieDue, manqueDePlace, nomCopie, type Copie, type GenreCopie } from './copiesAuto';
 import { cheminFichier, fichierCopie, listerCopies, ranger } from './copiesAutoDossier';
-import { SANS_CHIFFREMENT } from './chiffrement';
 import { budgetDb, cheminDansDossierBase, cleDuBudget, remplacerBudget } from './db';
 import { SauvegardeIncompatible } from './sauvegarde';
 import { VERSION_SCHEMA } from './schema';
@@ -27,13 +25,9 @@ export const useEtatCopies = create<{ echec: 'espace' | 'autre' | null; enCours:
   enCours: false,
 }));
 
-/** Rattache la base `fichier` sous le nom `alias`, avec la clé de ce téléphone (ou sans clé en mode test). */
+/** Rattache la base `fichier` sous le nom `alias`, avec la clé de ce téléphone. */
 async function rattacher(alias: 'copie' | 'apercu', fichier: File): Promise<void> {
   const db = await budgetDb();
-  if (SANS_CHIFFREMENT) {
-    await db.execAsync(`ATTACH DATABASE ${litteral(cheminFichier(fichier))} AS ${alias}`);
-    return;
-  }
   const cle = await cleDuBudget();
   // Valeur validée (64 chiffres hexadécimaux) : la syntaxe x'…' de SQLCipher n'accepte pas de paramètre lié.
   await db.execAsync(`ATTACH DATABASE ${litteral(cheminFichier(fichier))} AS ${alias} KEY "x'${cle}'"`);
@@ -46,16 +40,12 @@ export async function creerCopie(genre: GenreCopie, maintenant: Date = new Date(
   const fichier = fichierCopie(nom);
   if (fichier.exists) fichier.delete();
   try {
-    if (SANS_CHIFFREMENT) {
-      await db.execAsync(`VACUUM INTO ${litteral(cheminFichier(fichier))}`);
-    } else {
-      await rattacher('copie', fichier);
-      try {
-        await db.execAsync("SELECT sqlcipher_export('copie')");
-        await db.execAsync(`PRAGMA copie.user_version = ${VERSION_SCHEMA}`);
-      } finally {
-        await db.execAsync('DETACH DATABASE copie');
-      }
+    await rattacher('copie', fichier);
+    try {
+      await db.execAsync("SELECT sqlcipher_export('copie')");
+      await db.execAsync(`PRAGMA copie.user_version = ${VERSION_SCHEMA}`);
+    } finally {
+      await db.execAsync('DETACH DATABASE copie');
     }
   } catch (erreur: unknown) {
     if (fichier.exists) fichier.delete();

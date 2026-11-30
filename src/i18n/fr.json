@@ -854,8 +854,6 @@
     "gardeReste": "Favoris, progression, téléchargements"
   },
   "budget": {
-    "testNonChiffreTitre": "Budget de test, non chiffré",
-    "testNonChiffreTexte": "Mode développement (Expo Go) : ces données ne sont pas chiffrées et restent à part de votre vrai budget.",
     "titre": "Budget",
     "operationTitre": "L’opération",
     "operationDepense": "Dépense",
@@ -1482,7 +1480,6 @@
       "aide": "Une par semaine, à l'ouverture du budget",
       "derniere": "Dernière copie automatique",
       "chiffree": "Chiffrée, sur ce téléphone.",
-      "chiffreeTest": "Copie de test, non chiffrée (développement).",
       "gardees": "Copies gardées ({{count}})",
       "aucune": "Aucune copie pour l'instant. La première se fait à la prochaine ouverture du budget.",
       "restaurer": "Restaurer",

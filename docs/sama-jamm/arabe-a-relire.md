@@ -11,13 +11,6 @@ Généré le 30 novembre 2026 depuis `src/i18n/ar.json`. Chaque ligne donne la c
 | `accueil.uniteHeure` | h | س |
 | `accueil.uniteMinute` | min | د |
 
-## Bandeau « Budget de test » (développement)
-
-| Clé | Français | Arabe |
-| --- | --- | --- |
-| `budget.testNonChiffreTitre` | Budget de test, non chiffré | ميزانية تجريبية، غير مشفّرة |
-| `budget.testNonChiffreTexte` | Mode développement (Expo Go) : ces données ne sont pas chiffrées et restent à part de votre vrai budget. | وضع التطوير (Expo Go): هذه البيانات غير مشفّرة وهي منفصلة عن ميزانيتك الحقيقية. |
-
 ## Rapports
 
 | Clé | Français | Arabe |
@@ -150,7 +143,6 @@ Généré le 30 novembre 2026 depuis `src/i18n/ar.json`. Chaque ligne donne la c
 | `sauvegarde.copies.aide` | Une par semaine, à l'ouverture du budget | نسخة كل أسبوع، عند فتح الميزانية |
 | `sauvegarde.copies.derniere` | Dernière copie automatique | آخر نسخة تلقائية |
 | `sauvegarde.copies.chiffree` | Chiffrée, sur ce téléphone. | مشفّرة، على هذا الهاتف. |
-| `sauvegarde.copies.chiffreeTest` | Copie de test, non chiffrée (développement). | نسخة تجريبية غير مشفّرة (للتطوير). |
 | `sauvegarde.copies.gardees` | Copies gardées ({{count}}) | النسخ المحفوظة ({{count}}) |
 | `sauvegarde.copies.aucune` | Aucune copie pour l'instant. La première se fait à la prochaine ouverture du budget. | لا توجد نسخ بعد. تُنشأ الأولى عند فتح الميزانية في المرة القادمة. |
 | `sauvegarde.copies.restaurer` | Restaurer | استعادة |

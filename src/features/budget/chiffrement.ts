@@ -12,16 +12,3 @@ export function verifierChiffrement(reponse: { cipher_version?: unknown } | null
   const version = reponse?.cipher_version;
   if (typeof version !== 'string' || version.trim() === '') throw new ChiffrementIndisponible();
 }
-
-/**
- * Test dans Expo Go, qui n'a pas SQLCipher : réservé au développement (`__DEV__`) et à un drapeau explicite.
- * Dans tout build de déploiement `__DEV__` est faux : le chiffrement reste obligatoire.
- */
-export function sansChiffrementAutorise(dev: boolean, drapeau: string | undefined): boolean {
-  return dev && drapeau === '1';
-}
-
-export const SANS_CHIFFREMENT = sansChiffrementAutorise(
-  typeof __DEV__ !== 'undefined' && __DEV__,
-  process.env.EXPO_PUBLIC_BUDGET_SANS_CHIFFREMENT,
-);

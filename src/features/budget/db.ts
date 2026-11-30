@@ -7,13 +7,12 @@ import { defaultDatabaseDirectory, deleteDatabaseAsync, openDatabaseAsync, type 
 
 import { devisesIntegrees } from '@/lib/montant';
 
-import { ChiffrementIndisponible, SANS_CHIFFREMENT, verifierChiffrement } from './chiffrement';
+import { ChiffrementIndisponible, verifierChiffrement } from './chiffrement';
 import { supprimerToutesLesCopies } from './copiesAutoDossier';
 import { nettoyerExportsCsv } from './exports';
 import { migrations, VERSION_SCHEMA } from './schema';
 
-// Mode test (Expo Go, développement seulement) : un fichier à part, jamais le vrai budget chiffré ni sa clé.
-const NOM_BASE = SANS_CHIFFREMENT ? 'budget-test.db' : 'budget.db';
+const NOM_BASE = 'budget.db';
 const CLE_TROUSSEAU = 'budget.cle';
 const FORMAT_CLE = /^[0-9a-f]{64}$/;
 
@@ -72,7 +71,6 @@ async function semerDevises(db: SQLiteDatabase): Promise<void> {
 }
 
 async function ouvrir(): Promise<SQLiteDatabase> {
-  if (SANS_CHIFFREMENT) return ouvrirSansChiffrement();
   const cle = await cleDuBudget();
   const db = await openDatabaseAsync(NOM_BASE);
   try {
@@ -88,12 +86,6 @@ async function ouvrir(): Promise<SQLiteDatabase> {
     throw new BudgetIllisible(erreur);
   }
   return preparer(db);
-}
-
-/** Développement seulement : base de test non chiffrée, sans clé ni trousseau. */
-async function ouvrirSansChiffrement(): Promise<SQLiteDatabase> {
-  console.warn('Budget de test non chiffré (développement) : fichier budget-test.db.');
-  return preparer(await openDatabaseAsync(NOM_BASE));
 }
 
 async function preparer(db: SQLiteDatabase): Promise<SQLiteDatabase> {
@@ -127,8 +119,7 @@ export async function reinitialiserBudget(): Promise<void> {
   await deleteDatabaseAsync(NOM_BASE);
   // Les copies automatiques font partie du budget : effacées avec lui, pour qu'aucune trace n'en reste.
   supprimerToutesLesCopies();
-  // Le mode test n'a pas de clé : celle du vrai budget n'est jamais effacée par lui.
-  if (!SANS_CHIFFREMENT) await SecureStore.deleteItemAsync(CLE_TROUSSEAU);
+  await SecureStore.deleteItemAsync(CLE_TROUSSEAU);
 }
 
 /** Chemin de fichier (sans « file:// ») d'une base du dossier SQLite, pour `ATTACH`. */

@@ -52,9 +52,7 @@ Un écart trouvé entre deux sources, ou entre une source et le code, se note da
 ### Technique
 
 - React Native d'abord, puis Expo, puis la communauté. Une nouvelle dépendance doit être justifiée (une ligne dans `ECARTS.md`, section Dépendances) et installée avec `npx expo install`.
-- Le budget ne quitte jamais le téléphone : `budget.db` chiffrée (SQLCipher, clé dans `expo-secure-store`), rien dans les journaux, rien au serveur. Vérifier `PRAGMA cipher_version` ; s'il ne répond pas, l'app refuse d'ouvrir le budget.
-  - Exception de test, en développement seulement : avec `__DEV__` et `EXPO_PUBLIC_BUDGET_SANS_CHIFFREMENT=1`, le budget s'ouvre sans SQLCipher pour tester dans Expo Go, dans un fichier à part (`budget-test.db`), avec un bandeau « Budget de test, non chiffré ». Jamais le vrai `budget.db` ni sa clé. Tout build de déploiement (TestFlight, Play, production) garde le chiffrement obligatoire.
-- Hors ligne d'abord : tout ce qui se lit, se prie ou se compte marche sans réseau.
+- Le budget ne quitte jamais le téléphone : `budget.db` chiffrée (SQLCipher, clé dans `expo-secure-store`), rien dans les journaux, rien au serveur. Vérifier `PRAGMA cipher_version` ; s'il ne répond pas, l'app refuse d'ouvrir le budget.- Hors ligne d'abord : tout ce qui se lit, se prie ou se compte marche sans réseau.
 - Argent en entiers dans la plus petite unité ; jamais de REAL, jamais de virgule flottante.
 - Identifiants UUID v7 ; dates ISO 8601.
 - Aucune publicité, aucun traceur, aucune série à perdre, aucune notification qui culpabilise.

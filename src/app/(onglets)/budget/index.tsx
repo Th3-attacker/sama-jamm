@@ -6,7 +6,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { basculerMontants, useEtatVerrou, useFormatMontant } from '@/features/budget/verrou';
 import { depassement, depenseDuJour, joursRestants, pasArrondi, resteAVivre } from '@/features/budget/cycle';
 import { iconeEnveloppe } from '@/features/budget/enveloppesDeDepart';
-import { SANS_CHIFFREMENT } from '@/features/budget/chiffrement';
 import { resumeDettes } from '@/features/budget/dettes';
 import { NOM_ENVELOPPE_MAX, nonReparti, type AlerteBudget } from '@/features/budget/depot';
 import { EtatsBudget } from '@/features/budget/EtatsBudget';
@@ -183,11 +182,6 @@ export default function Budget() {
             </Text>
           </View>
         </View>
-        {SANS_CHIFFREMENT ? (
-          <Banner ton="attention" icone="alert" titre={t('budget.testNonChiffreTitre')}>
-            {t('budget.testNonChiffreTexte')}
-          </Banner>
-        ) : null}
         {/* Cycle précédent terminé mais pas clos : une invitation douce, jamais un blocage. */}
         {bilan ? (
           <Banner ton="info" action={{ label: t('budget.faireBilan'), onPress: () => router.push('/budget/bilan') }}>

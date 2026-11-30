@@ -6,7 +6,6 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { copieAutomatique, useEtatCopies } from '@/features/budget/copiesAutoBase';
 import { listerCopies } from '@/features/budget/copiesAutoDossier';
 import type { Copie } from '@/features/budget/copiesAuto';
-import { SANS_CHIFFREMENT } from '@/features/budget/chiffrement';
 import { reinitialiserBudget } from '@/features/budget/db';
 import { libelleCycleCopie, libelleDateCopie, libelleTailleCopie } from '@/features/budget/libellesCopies';
 import { versCsv } from '@/features/budget/exportCsv';
@@ -252,7 +251,7 @@ export default function EcranSauvegarde() {
               {libelleDateCopie(derniereCopie.date, t, i18n.language)}
             </Text>
             <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, { color: couleurs.encre2 }]}>
-              {SANS_CHIFFREMENT ? t('sauvegarde.copies.chiffreeTest') : t('sauvegarde.copies.chiffree')}
+              {t('sauvegarde.copies.chiffree')}
             </Text>
           </View>
         ) : null}

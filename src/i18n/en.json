@@ -854,8 +854,6 @@
     "gardeReste": "Favorites, progress, downloads"
   },
   "budget": {
-    "testNonChiffreTitre": "Test budget, not encrypted",
-    "testNonChiffreTexte": "Development mode (Expo Go): this data is not encrypted and is kept apart from your real budget.",
     "titre": "Budget",
     "operationTitre": "The transaction",
     "operationDepense": "Expense",
@@ -1482,7 +1480,6 @@
       "aide": "One a week, when the budget opens",
       "derniere": "Last automatic copy",
       "chiffree": "Encrypted, on this phone.",
-      "chiffreeTest": "Test copy, not encrypted (development).",
       "gardees": "Copies kept ({{count}})",
       "aucune": "No copy yet. The first one is made the next time the budget opens.",
       "restaurer": "Restore",
