@@ -17,7 +17,7 @@ export type CarteAccueilProps = {
   children?: ReactNode;
   /** Pied collé en bas de la carte (filet de progression, texte de bilan). */
   pied?: ReactNode;
-  /** Écart entre le titre et le contenu : 4 par défaut, 8 pour une carte à grille. */
+  /** Écart entre le titre et le contenu : 8 par défaut (demande du propriétaire, la planche disait 6). */
   ecart?: number;
 };
 
@@ -32,7 +32,7 @@ export function CarteAccueil({ icone, titre, label, onPress, children, pied, eca
       style={({ pressed }) => [
         styles.carte,
         {
-          gap: ecart ?? espace.espace1,
+          gap: ecart ?? espace.espace2,
           padding: espace.espace4,
           borderRadius: rayon.rayonFeuille,
           backgroundColor: pressed ? couleurs.surfaceCreux : couleurs.surface,

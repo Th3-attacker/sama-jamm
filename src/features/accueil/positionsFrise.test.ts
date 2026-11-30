@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { fractionFrise, fractionMaintenant, segmentMaintenant } from './positionsFrise.ts';
+import { fractionFrise, fractionMaintenant, pointsFrise, segmentMaintenant, xMaintenantFrise } from './positionsFrise.ts';
 
 const minutes = (h: number, m: number) => h * 60 + m;
 
@@ -58,4 +58,40 @@ test('segment : entre Dhuhr (indice 1) et Asr, à mi-chemin', () => {
   assert.ok(Math.abs((segmentMaintenant(Math.round(milieu), m)?.fraction ?? 0) - 0.5) < 0.01);
   assert.equal(segmentMaintenant(5 * 60, m), null);
   assert.equal(segmentMaintenant(22 * 60, m), null);
+});
+
+test('frise de bord à bord : les points touchent les bords et sont régulièrement espacés', () => {
+  for (const largeur of [272, 312, 360]) {
+    const points = pointsFrise(largeur, false, 5, 72);
+    assert.equal(points[0]?.x, 5);
+    assert.equal(points[4]?.x, largeur - 5);
+    const pas = (points[1]?.x ?? 0) - (points[0]?.x ?? 0);
+    for (let i = 1; i < 5; i++) assert.ok(Math.abs((points[i]?.x ?? 0) - (points[i - 1]?.x ?? 0) - pas) < 1e-9);
+  }
+});
+
+test('frise : texte aligné sur le bord aux extrémités, centré sous son point ailleurs', () => {
+  const points = pointsFrise(302, false, 5, 72);
+  assert.deepEqual(points[0], { x: 5, gauche: 0, alignement: 'left' });
+  assert.deepEqual(points[4], { x: 297, gauche: 230, alignement: 'right' });
+  assert.deepEqual(points[1], { x: 78, gauche: 42, alignement: 'center' });
+  assert.equal(points[2]?.gauche, 115);
+});
+
+test('frise en interface de droite à gauche : Fajr à droite, les alignements suivent', () => {
+  const points = pointsFrise(302, true, 5, 72);
+  assert.equal(points[0]?.x, 297);
+  assert.equal(points[0]?.alignement, 'right');
+  assert.equal(points[4]?.x, 5);
+  assert.equal(points[4]?.alignement, 'left');
+});
+
+test('maintenant sur la frise : entre Asr et Maghrib, selon la fraction, aussi en inversé', () => {
+  const xs = pointsFrise(302, false, 5, 72).map((p) => p.x);
+  const x = xMaintenantFrise(xs, { indice: 2, fraction: 8 / 143 });
+  assert.ok(x !== null && x > 151 && x < 224);
+  const inverses = pointsFrise(302, true, 5, 72).map((p) => p.x);
+  const y = xMaintenantFrise(inverses, { indice: 2, fraction: 8 / 143 });
+  assert.ok(y !== null && y < 151 && y > 78);
+  assert.equal(xMaintenantFrise(xs, { indice: 4, fraction: 0.5 }), null);
 });

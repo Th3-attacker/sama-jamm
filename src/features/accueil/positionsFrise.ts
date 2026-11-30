@@ -36,3 +36,35 @@ export function segmentMaintenant(maintenant: number, minutes: readonly number[]
   }
   return null;
 }
+
+export type PointFrise = {
+  /** Centre du point sur la frise (0 à `largeur`), déjà inversé en interface de droite à gauche. */
+  x: number;
+  /** Bord gauche de la zone de texte posée sous le point. */
+  gauche: number;
+  /** Alignement du texte dans sa zone : contre le bord à chaque extrémité, centré ailleurs. */
+  alignement: 'left' | 'center' | 'right';
+};
+
+/**
+ * Cinq points répartis de bord à bord (le premier et le dernier touchent les bords de la carte, par leur rayon) et la
+ * zone de texte de chacun : centrée sous son point, sauf aux extrémités où elle s'aligne sur le bord.
+ * `inverse` : interface de droite à gauche, Fajr à droite.
+ */
+export function pointsFrise(largeur: number, inverse: boolean, rayonPoint: number, largeurTexte: number): PointFrise[] {
+  const pas = (largeur - 2 * rayonPoint) / 4;
+  return [0, 1, 2, 3, 4].map((i) => {
+    const droit = rayonPoint + i * pas;
+    const x = inverse ? largeur - droit : droit;
+    if (x - largeurTexte / 2 < 0) return { x, gauche: 0, alignement: 'left' };
+    if (x + largeurTexte / 2 > largeur) return { x, gauche: Math.max(0, largeur - largeurTexte), alignement: 'right' };
+    return { x, gauche: x - largeurTexte / 2, alignement: 'center' };
+  });
+}
+
+/** Abscisse du cercle « maintenant » : entre le point `indice` et le suivant, selon la fraction du chemin. */
+export function xMaintenantFrise(xs: readonly number[], segment: { indice: number; fraction: number }): number | null {
+  const a = xs[segment.indice];
+  const b = xs[segment.indice + 1];
+  return a === undefined || b === undefined ? null : a + (b - a) * segment.fraction;
+}

@@ -41,7 +41,7 @@ export function AmountDisplay({
   surEmeraude = false,
   centre = false,
 }: AmountDisplayProps) {
-  const { couleurs, typographie, nom, ligne } = useTheme();
+  const { couleurs, espace, typographie, nom, ligne } = useTheme();
   const formatMontant = useFormatMontant();
   const encre = surEmeraude ? couleurs.surEmeraude : couleurs.encre;
   // La nuit, surEmeraude2 n'atteint pas 4,5:1 sur l'aplat vert : on garde surEmeraude pour ces petits textes (AGENTS.md §3).
@@ -75,6 +75,8 @@ export function AmountDisplay({
         minimumFontScale={0.5}
         numberOfLines={1}
         style={[typographie.chiffre, styles.montant, centre ? styles.montantCentre : null, { height: hauteurLigne },
+          // 8 entre le libellé et le montant (demande du propriétaire : les deux se touchaient presque).
+          libelle ? { marginTop: espace.espace2 } : null,
           { color: tonMontant === 'revenu' && !surEmeraude ? couleurs.emeraude : encre }]}>
         {isoleLtr(texte)}
       </Text>
