@@ -13,7 +13,7 @@ import { juzParSourate } from '@/features/lire/decoupageJuz';
 import { ListeJuz } from '@/features/lire/ListeJuz';
 import { InterrupteurLireEcouter, type ModeLire } from '@/features/lire/InterrupteurLireEcouter';
 import { ongletPourMode, type OngletBibliotheque } from '@/features/lire/ongletMode';
-import { versetDOuverture } from '@/features/lire/ouverture';
+import { ecouteActive, versetDOuverture } from '@/features/lire/ouverture';
 import { useParametre } from '@/hooks/useParametre';
 import { useLecture } from '@/stores/lecture';
 import { echelleMax } from '@/theme/typographie';
@@ -28,7 +28,8 @@ import { ListeRecitateurs } from '@/features/ecouter/ListeRecitateurs';
 import { espace, interlignes, rayon, tailles } from '@/theme/tokens.generated';
 function ouvrirSourate(n: number) {
   // Récitation en cours dans cette sourate : la lecture s'ouvre sur le verset récité, sinon au début.
-  const verset = versetDOuverture(n, useLecteur.getState().position);
+  const { position, enLecture } = useLecteur.getState();
+  const verset = versetDOuverture(n, ecouteActive(position, enLecture));
   router.push({ pathname: '/coran/[sourate]', params: verset === undefined ? { sourate: n } : { sourate: n, verset } });
 }
 
@@ -166,10 +167,14 @@ export default function Lire() {
                     onPress={() =>
                       router.push({
                         pathname: '/coran/[sourate]',
-                        // Récitation en cours dans cette sourate : le verset récité passe avant le repère de lecture.
+                        // Son en cours dans cette sourate : le verset récité passe avant le repère de lecture.
                         params: {
                           sourate: repris.n,
-                          verset: versetDOuverture(repris.n, useLecteur.getState().position, position.verset),
+                          verset: versetDOuverture(
+                            repris.n,
+                            ecouteActive(useLecteur.getState().position, useLecteur.getState().enLecture),
+                            position.verset,
+                          ),
                           mode: position.mode,
                         },
                       })

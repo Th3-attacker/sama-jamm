@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { versetDOuverture } from '@/features/lire/ouverture';
+import { ecouteActive, versetDOuverture } from '@/features/lire/ouverture';
 import { useLecteur } from '@/features/ecouter/lecteur';
 import { useLecture } from '@/stores/lecture';
 
@@ -49,7 +49,11 @@ function ouvrir(id: IdRaccourci): void {
         pathname: '/coran/[sourate]',
         params: {
           sourate: position.sourate,
-          verset: versetDOuverture(position.sourate, useLecteur.getState().position, position.verset),
+          verset: versetDOuverture(
+            position.sourate,
+            ecouteActive(useLecteur.getState().position, useLecteur.getState().enLecture),
+            position.verset,
+          ),
           mode: position.mode,
         },
       });

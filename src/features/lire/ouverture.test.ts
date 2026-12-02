@@ -2,7 +2,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { versetDOuverture } from './ouverture.ts';
+import { ecouteActive, versetDOuverture } from './ouverture.ts';
+
+test('ouverture : la position du lecteur ne compte que tant que le son joue', () => {
+  const position = { sourate: 2, verset: 13 };
+  // Son en cours : le verset récité décide.
+  assert.equal(versetDOuverture(2, ecouteActive(position, true)), 13);
+  // Pause ou arrêt : la position mémorisée est ignorée, ouverture au début ou au repère de lecture.
+  assert.equal(versetDOuverture(2, ecouteActive(position, false)), undefined);
+  assert.equal(versetDOuverture(2, ecouteActive(position, false), 16), 16);
+  assert.equal(ecouteActive(null, true), null);
+});
 
 test('ouverture : sur le verset récité quand la récitation est dans cette sourate', () => {
   const ecoute = { sourate: 2, verset: 13 };
