@@ -430,7 +430,7 @@ function LectureSourate({
                   largeur={zone.width}
                   hauteur={zone.height}
                   hautSur={insets.top}
-                  basSur={insets.bottom + espace.espace2}
+                  basSur={insets.bottom}
                   onToucher={basculerBarres}
                 />
               )}

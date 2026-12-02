@@ -1,9 +1,9 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { enChiffresArabes } from '@/lib/chiffres';
-import { basmalaDe, reperes, segmentsDePage, sourate } from '@/features/lire/coran';
+import { basmalaDe, segmentsDePage, sourate } from '@/features/lire/coran';
 import { useTheme } from '@/theme/useTheme';
 
 import { interlignes, tailles } from '@/theme/tokens.generated';
@@ -16,7 +16,8 @@ export function marqueur(n: number): string {
 /** Taille de départ du texte coranique en mode page ; ajustée ensuite pour remplir l'écran. */
 const POLICE_DE_BASE = 28;
 const INTERLIGNE = 2;
-const COEF_MIN = 0.35;
+/** Assez bas pour que même la page la plus longue tienne en entier sur un petit écran. */
+const COEF_MIN = 0.2;
 const COEF_MAX = 1.4;
 /** La page est « remplie » entre 92 % et 98 % de la hauteur disponible : la marge absorbe les écarts de mesure. */
 const REMPLI = 0.92;
@@ -32,7 +33,7 @@ type Props = {
   page: number;
   largeur: number;
   hauteur: number;
-  /** Marge du haut (barre d'état) : la ligne « page · sourate » passe dessous. */
+  /** Marge du haut (barre d'état) : la page commence juste dessous. */
   hautSur: number;
   /** Marge du bas (zone des gestes du téléphone), la barre des onglets étant masquée. */
   basSur?: number;
@@ -46,6 +47,8 @@ type Props = {
 export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hautSur, basSur = 0, onToucher }: Props) {
   const { t } = useTranslation();
   const { couleurs, espace, rayon, typographie, ligne } = useTheme();
+  // Si, même à la taille minimale, la page ne tient pas, elle défile : le texte sacré n'est jamais coupé.
+  const [defile, setDefile] = useState(false);
   const segments = useMemo(() => segmentsDePage(page), [page]);
   const cle = `${page}:${Math.round(largeur)}x${Math.round(hauteur)}:${Math.round(hautSur + basSur)}`;
   const connu = coefsConnus.get(cle);
@@ -59,21 +62,6 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
   const hCadre = useRef(0);
   const hTexte = useRef(0);
 
-  // Une page peut porter deux sourates et deux juz : l'en-tête les affiche tous les deux.
-  const nomsPage = [...new Set(segments.map((s) => sourate(s.sourate)?.nom ?? '').filter(Boolean))].join(' · ');
-  const dernierSegment = segments[segments.length - 1];
-  const juzDebut = segments[0] ? reperes().juzDe(segments[0].sourate, segments[0].versets[0]?.verset ?? 1) : null;
-  const juzFin = dernierSegment
-    ? reperes().juzDe(dernierSegment.sourate, dernierSegment.versets[dernierSegment.versets.length - 1]?.verset ?? 1)
-    : null;
-  const libelleJuz =
-    juzDebut === null
-      ? ''
-      : juzFin !== null && juzFin !== juzDebut
-        ? `${t('lire.juz', { n: juzDebut })} · ${t('lire.juz', { n: juzFin })}`
-        : t('lire.juz', { n: juzDebut });
-  const enTete = espace.espace6;
-
   const mesurerCadre = (e: LayoutChangeEvent) => {
     hCadre.current = e.nativeEvent.layout.height;
     evaluer();
@@ -86,10 +74,12 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
   const evaluer = () => {
     const disponible = hCadre.current;
     const h = hTexte.current;
-    if (h <= 0 || disponible <= 0) return;
+    if (h <= 0 || disponible <= 0 || defile) return;
     if (pret) {
       // Page déjà ajustée mais le cadre a rétréci depuis (mesure tardive, police) : la dernière ligne serait coupée.
       if (h <= disponible) return;
+      // Déjà à la taille minimale : on ne peut plus réduire, la page défile plutôt que d'être coupée.
+      if (coef <= COEF_MIN) return setDefile(true);
       coefsConnus.delete(cle);
       essais.current = 0;
       trop.current = Math.min(trop.current, coef);
@@ -108,7 +98,11 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
     if (essais.current > ESSAIS_MAX) {
       // Dernier recours : on garantit que la page tient, quitte à être un peu moins remplie.
       // À la taille minimale, réduire encore ne change rien et ne relance aucune mesure : on affiche la page.
-      if (tient || coef <= COEF_MIN) return fin(coef);
+      if (tient) return fin(coef);
+      if (coef <= COEF_MIN) {
+        setDefile(true);
+        return fin(coef);
+      }
       setCoef((c) => Math.max(COEF_MIN, c * 0.92));
       return;
     }
@@ -116,7 +110,12 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
     const estime = coef * Math.sqrt((disponible * LIMITE) / h) * (tient ? 1 : 0.98);
     const suivant = Math.max(COEF_MIN, Math.min(COEF_MAX, estime, trop.current - 0.01));
     if (Math.abs(suivant - coef) < 0.005) {
-      return tient || coef <= COEF_MIN ? fin(coef) : setCoef(Math.max(COEF_MIN, coef - 0.02));
+      if (tient) return fin(coef);
+      if (coef <= COEF_MIN) {
+        setDefile(true);
+        return fin(coef);
+      }
+      return setCoef(Math.max(COEF_MIN, coef - 0.02));
     }
     setCoef(suivant);
   };
@@ -141,31 +140,21 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
         height: hauteur,
         paddingTop: hautSur,
         paddingBottom: basSur,
-        paddingHorizontal: espace.espace3,
+        paddingHorizontal: espace.espace1,
       }}>
-      {/* En-tête : juz à gauche, numéro de page au centre, sourate à droite. */}
-      <View style={[styles.ligne, { height: enTete, paddingHorizontal: espace.espace2 }]}>
-        <Text numberOfLines={1} allowFontScaling={false} style={[typographie.legende, styles.cote, { color: couleurs.encre3 }]}>
-          {libelleJuz}
-        </Text>
-        <Text allowFontScaling={false} style={[typographie.libelle, ligne(styles.numeroPage), { color: couleurs.emeraude }]}>
-          {page}
-        </Text>
-        <Text numberOfLines={1} allowFontScaling={false} style={[typographie.legende, styles.cote, styles.droite, { color: couleurs.encre3 }]}>
-          {nomsPage}
-        </Text>
-      </View>
-      {/* Cadre à double filet, comme une page de mushaf ; le numéro de page en chiffres arabes en bas. */}
+      {/* Un seul filet or autour de la page, qui prend tout l'écran. Juz, page et sourate s'affichent
+          dans les barres qui apparaissent au toucher ; seul le petit numéro de page reste en bas. */}
       <View
         style={[
           styles.cadreExterieur,
-          // Planche : fond surface, filet or de 1, 4 d'espace, second filet de 1.
-          { borderColor: couleurs.or, backgroundColor: couleurs.surface, borderRadius: rayon.rayonCarte, padding: espace.espace1, marginTop: espace.espace2, marginBottom: espace.espace2 },
+          { borderColor: couleurs.or, backgroundColor: couleurs.surface, borderRadius: rayon.rayonPuce, paddingHorizontal: espace.espace2 },
         ]}>
-        <View style={[styles.cadreInterieur, { borderColor: couleurs.or, borderRadius: rayon.rayonCarte - espace.espace1 - 1, paddingHorizontal: espace.espace3 }]}>
-      <View
+      <ScrollView
         onLayout={mesurerCadre}
-        style={[styles.cadre, { opacity: pret ? 1 : 0 }]}>
+        scrollEnabled={defile}
+        showsVerticalScrollIndicator={defile}
+        style={[styles.cadre, { opacity: pret ? 1 : 0 }]}
+        contentContainerStyle={styles.contenuCadre}>
         <View onLayout={mesurerTexte} style={{ gap: espace.espace2 }}>
           {segments.map((seg) => {
             const meta = sourate(seg.sourate);
@@ -214,28 +203,23 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
             );
           })}
         </View>
-      </View>
-          <Text
-            allowFontScaling={false}
-            style={[typographie.arabe, ligne(styles.numeroBas), styles.centre, { color: couleurs.encre3, paddingVertical: espace.espace1 }]}>
-            {enChiffresArabes(page)}
-          </Text>
-        </View>
+      </ScrollView>
+        <Text
+          allowFontScaling={false}
+          style={[typographie.arabe, ligne(styles.numeroBas), styles.centre, { color: couleurs.encre3 }]}>
+          {enChiffresArabes(page)}
+        </Text>
       </View>
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  ligne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cote: { flex: 1 },
-  droite: { textAlign: 'right' },
   cadreExterieur: { flex: 1, borderWidth: 1 },
-  cadreInterieur: { flex: 1, borderWidth: 1 },
-  cadre: { flex: 1, overflow: 'hidden', justifyContent: 'center' },
+  cadre: { flex: 1 },
+  contenuCadre: { flexGrow: 1, justifyContent: 'center' },
   centre: { textAlign: 'center', writingDirection: 'rtl' },
-  numeroPage: { fontSize: tailles.t12, lineHeight: interlignes.l16 },
-  numeroBas: { fontSize: tailles.t14, lineHeight: interlignes.l20 },
+  numeroBas: { fontSize: tailles.t12, lineHeight: interlignes.l16 },
   bandeau: { alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
   justifie: { textAlign: 'justify', writingDirection: 'rtl' },
 });
