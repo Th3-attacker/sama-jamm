@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
@@ -22,6 +22,8 @@ const COEF_MAX = 1.4;
 const REMPLI = 0.92;
 const LIMITE = 0.98;
 const ESSAIS_MAX = 8;
+/** Si la mesure n'aboutit pas dans ce délai (ms), la page s'affiche quand même : jamais de page vide. */
+const DELAI_SECOURS = 1500;
 
 /** Taille trouvée pour chaque page et chaque dimension d'écran : une page revue s'affiche tout de suite. */
 const coefsConnus = new Map<string, number>();
@@ -105,16 +107,27 @@ export const PageMushaf = memo(function PageMushaf({ page, largeur, hauteur, hau
     essais.current += 1;
     if (essais.current > ESSAIS_MAX) {
       // Dernier recours : on garantit que la page tient, quitte à être un peu moins remplie.
-      if (tient) return fin(coef);
+      // À la taille minimale, réduire encore ne change rien et ne relance aucune mesure : on affiche la page.
+      if (tient || coef <= COEF_MIN) return fin(coef);
       setCoef((c) => Math.max(COEF_MIN, c * 0.92));
       return;
     }
     // La hauteur suit à peu près le carré de la taille (lignes plus hautes et plus nombreuses).
     const estime = coef * Math.sqrt((disponible * LIMITE) / h) * (tient ? 1 : 0.98);
     const suivant = Math.max(COEF_MIN, Math.min(COEF_MAX, estime, trop.current - 0.01));
-    if (Math.abs(suivant - coef) < 0.005) return tient ? fin(coef) : setCoef(Math.max(COEF_MIN, coef - 0.02));
+    if (Math.abs(suivant - coef) < 0.005) {
+      return tient || coef <= COEF_MIN ? fin(coef) : setCoef(Math.max(COEF_MIN, coef - 0.02));
+    }
     setCoef(suivant);
   };
+
+  // Filet de sécurité : une mesure qui ne se termine pas laisserait la page invisible (blanche). On ne
+  // mémorise pas cette taille : la page sera réajustée au prochain affichage.
+  useEffect(() => {
+    if (pret) return;
+    const minuterie = setTimeout(() => setPret(true), DELAI_SECOURS);
+    return () => clearTimeout(minuterie);
+  }, [pret, cle]);
 
   const police = POLICE_DE_BASE * coef;
   const texte = { fontSize: police, lineHeight: police * INTERLIGNE };
