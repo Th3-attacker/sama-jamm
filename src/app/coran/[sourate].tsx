@@ -32,7 +32,6 @@ import { texteACopier } from '@/features/lire/texteVerset';
 import { vibrerLeger } from '@/lib/haptique';
 import { translitSansBalises } from '@/features/lire/reperes';
 import { ReglagesLecture } from '@/features/lire/ReglagesLecture';
-import { useSens } from '@/i18n/useSens';
 import { enChiffresArabes } from '@/lib/chiffres';
 import { Etoile } from '@/ui/Etoile';
 import type { IconName } from '@/ui/types';
@@ -117,7 +116,6 @@ function LectureSourate({
   modeInitial: ModeLecture;
 }) {
   const { t, i18n } = useTranslation();
-  const sens = useSens();
   const { couleurs, ombres, espace, rayon, cible, typographie, ligne } = useTheme();
   // La pilule d'outils est l'outil fixe du bas : la pile la compte, le contenu lui laisse sa place.
   // Cet écran est hors des onglets : sous la pilule, la zone de sécurité du bas et, pendant une écoute, le mini-lecteur.
@@ -413,8 +411,11 @@ function LectureSourate({
               data={NUMEROS_DE_PAGES}
               horizontal
               pagingEnabled
-              // Comme un mushaf : la page suivante arrive par la gauche. En arabe, la liste s'inverse déjà seule.
-              inverted={sens !== 'rtl'}
+              // Comme un mushaf : la page suivante arrive par la gauche, dans toutes les langues. La liste est
+              // forcée de gauche à droite puis inversée : le sens de la langue (style `direction` à la racine)
+              // ne la touche pas, sinon la position de départ ne correspond plus à ce qui est dessiné en arabe.
+              style={{ direction: 'ltr' }}
+              inverted
               showsHorizontalScrollIndicator={false}
               initialScrollIndex={pageDepart - 1}
               getItemLayout={(_, index) => ({ length: zone.width, offset: zone.width * index, index })}
