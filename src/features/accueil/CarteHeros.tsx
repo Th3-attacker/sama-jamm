@@ -117,7 +117,8 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
       <View style={[styles.haut, { marginTop: espace.espace2, gap: espace.espace2 }]}>
         <View style={[styles.colonneDelai, { marginTop: sansVille ? 0 : espace.espace4 }]}>
           {sansVille ? null : (
-            <Text maxFontSizeMultiplier={echelleMax.grand} style={styleLegende}>
+            // Le mot (« Dans », « بعد ») se rapproche du chiffre : retrait de 4 sous la légende, sans toucher l'heure.
+            <Text maxFontSizeMultiplier={echelleMax.grand} style={[styleLegende, { marginBottom: -espace.espace1 }]}>
               {t('accueil.delaiLegende')}
             </Text>
           )}
