@@ -106,14 +106,17 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
       </View>
 
       <View style={styles.centre}>
-        <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, ligne(styles.petit), { color: surEmeraude, opacity: attenue }]}>
-          {t('priere.prochaine')}
-        </Text>
-        {sansVille ? null : (
-          <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.libelle, ligne(styles.nomPriere), { color: surEmeraude }]}>
-            {nom}
+        {/* Le titre est en position start : à gauche en français, à droite en arabe (demande du propriétaire). */}
+        <View style={[styles.titre, { direction: sens }]}>
+          <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, ligne(styles.petit), { color: surEmeraude, opacity: attenue }]}>
+            {t('priere.prochaine')}
           </Text>
-        )}
+          {sansVille ? null : (
+            <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.libelle, ligne(styles.nomPriere), { color: surEmeraude }]}>
+              {nom}
+            </Text>
+          )}
+        </View>
         {/* Le mot (« Dans », « بعد ») et le temps (« 2 س 15 د ») gardent l'ordre de lecture de la langue. */}
         <View style={[styles.delai, { gap: espace.espace2, marginTop: espace.espace2, direction: sens }]}>
           {sansVille ? null : (
@@ -204,7 +207,9 @@ const styles = StyleSheet.create({
   // Légendes, noms et heures des prières : 14/20.
   petit: { fontSize: tailles.t14, lineHeight: interlignes.l20, fontVariant: ['tabular-nums'] },
   // Nom de la prochaine prière : gras (typographie.libelle) en 24/30.
-  nomPriere: { fontSize: tailles.t24, lineHeight: interlignes.l30, textAlign: 'center' },
+  nomPriere: { fontSize: tailles.t24, lineHeight: interlignes.l30 },
+  // Titre sur toute la largeur de la carte, aligné au bord de départ de la langue (le temps reste centré dessous).
+  titre: { alignSelf: 'stretch', alignItems: 'flex-start' },
   // Le mot et le temps sur une ligne, à la ligne si le texte est très agrandi.
   delai: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' },
   partie: { flexDirection: 'row', alignItems: 'baseline' },
