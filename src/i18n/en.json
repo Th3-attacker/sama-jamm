@@ -142,7 +142,7 @@
   "dedicace": {
     "etiquette": "For a loved one who has passed",
     "titre": "A name, a prayer",
-    "texte": "Their name will join the list of dedicated names on our website.",
+    "texte": "Dedicate a loved one’s name: like a continuing charity, God willing.",
     "champ": "Name of the person",
     "placeholder": "Full name",
     "dedier": "Dedicate",
@@ -165,6 +165,10 @@
       "connexion": "Sign in to dedicate a name.",
       "hors-ligne": "No connection. The name is kept: try again when you are online.",
       "invalide": "This name cannot be published. Write the first and last name, without digits or symbols.",
+      "trop-court": "Write your loved one’s name: at least 2 letters.",
+      "trop-long": "This name is too long: 80 characters at most.",
+      "caracteres": "Use letters only: no digits or symbols such as @ / # *.",
+      "lien": "A link cannot be published. Write the name only.",
       "trop": "You have already submitted several names. Try again tomorrow, God willing.",
       "erreur": "The name could not be sent. Please try again in a moment."
     }

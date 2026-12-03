@@ -4,7 +4,21 @@
 /** Message exact levé par `dedier_nom` au-delà de 5 noms par jour ou de 20 par personne. */
 export const MESSAGE_TROP_DE_NOMS = 'trop de noms, réessayez plus tard';
 
-export type IssueDedicace = 'ok' | 'trop' | 'invalide' | 'connexion' | 'hors-ligne' | 'erreur';
+/**
+ * `invalide` : refus du serveur. Les quatre raisons suivantes viennent du contrôle local (validation.ts) et disent
+ * précisément ce qu'il faut corriger.
+ */
+export type IssueDedicace =
+  | 'ok'
+  | 'trop'
+  | 'invalide'
+  | 'trop-court'
+  | 'trop-long'
+  | 'caracteres'
+  | 'lien'
+  | 'connexion'
+  | 'hors-ligne'
+  | 'erreur';
 
 function champ(erreur: unknown, nom: string): unknown {
   return typeof erreur === 'object' && erreur !== null && nom in erreur ? (erreur as Record<string, unknown>)[nom] : undefined;

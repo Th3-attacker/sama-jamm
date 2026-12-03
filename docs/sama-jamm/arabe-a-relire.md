@@ -180,3 +180,13 @@ Généré le 30 novembre 2026 depuis `src/i18n/ar.json`. Chaque ligne donne la c
 | `sauvegarde.copie.bouton` | Restaurer cette copie | استعادة هذه النسخة |
 | `sauvegarde.copie.illisible` | Cette copie ne peut pas être lue. Votre budget n'a pas bougé. | تعذّرت قراءة هذه النسخة. ميزانيتك لم تتغيّر. |
 | `sauvegarde.copie.introuvable` | Cette copie n'existe plus. | هذه النسخة لم تعد موجودة. |
+
+## Dédicace d'un nom (2 décembre 2026)
+
+| Clé | Français | Arabe |
+| --- | --- | --- |
+| `dedicace.texte` | Dédiez le nom d’un proche : comme une aumône continue, si Dieu le veut. | أهدِ اسم فقيدك، ستكون كصدقة جارية إن شاء الله. |
+| `dedicace.problemes.trop-court` | Écrivez le nom du proche : au moins 2 lettres. | اكتب اسم الفقيد أو الفقيدة: حرفان على الأقل. |
+| `dedicace.problemes.trop-long` | Ce nom est trop long : 80 caractères au maximum. | هذا الاسم طويل جدًا: 80 حرفًا على الأكثر. |
+| `dedicace.problemes.caracteres` | Écrivez seulement des lettres : pas de chiffres ni de symboles comme @ / # *. | اكتب حروفًا فقط: دون أرقام أو رموز مثل @ / # *. |
+| `dedicace.problemes.lien` | Un lien ne peut pas être publié. Écrivez seulement le nom. | لا يمكن نشر رابط. اكتب الاسم فقط. |

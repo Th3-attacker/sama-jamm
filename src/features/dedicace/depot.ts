@@ -9,7 +9,8 @@ import { controlerNom, type Formule } from './validation';
 /** Propose un nom. Ne lève jamais : renvoie l'issue pour que l'écran choisisse son message. */
 export async function dedierNom(brut: string, formule: Formule): Promise<IssueDedicace> {
   const controle = controlerNom(brut);
-  if (!controle.valide) return 'invalide';
+  // La raison précise (trop court, trop long, caractères, lien) permet un message qui dit quoi corriger.
+  if (!controle.valide) return controle.raison;
   try {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return 'connexion';

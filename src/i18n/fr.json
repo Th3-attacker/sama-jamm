@@ -142,7 +142,7 @@
   "dedicace": {
     "etiquette": "Pour un proche décédé",
     "titre": "Un nom, une invocation",
-    "texte": "Son nom rejoindra la liste des noms dédiés, visible sur notre site.",
+    "texte": "Dédiez le nom d’un proche : comme une aumône continue, si Dieu le veut.",
     "champ": "Nom du proche",
     "placeholder": "Prénom et nom",
     "dedier": "Dédier",
@@ -165,6 +165,10 @@
       "connexion": "Connectez-vous pour dédier un nom.",
       "hors-ligne": "Pas de connexion. Le nom est gardé : réessayez quand vous serez en ligne.",
       "invalide": "Ce nom ne peut pas être publié. Écrivez le prénom et le nom, sans chiffres ni symboles.",
+      "trop-court": "Écrivez le nom du proche : au moins 2 lettres.",
+      "trop-long": "Ce nom est trop long : 80 caractères au maximum.",
+      "caracteres": "Écrivez seulement des lettres : pas de chiffres ni de symboles comme @ / # *.",
+      "lien": "Un lien ne peut pas être publié. Écrivez seulement le nom.",
       "trop": "Vous avez déjà proposé plusieurs noms. Réessayez demain, si Dieu le veut.",
       "erreur": "Le nom n’a pas pu être envoyé. Réessayez dans un instant."
     }
