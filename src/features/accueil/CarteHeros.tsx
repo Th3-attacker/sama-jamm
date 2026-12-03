@@ -15,19 +15,21 @@ import { pointsFrise, segmentMaintenant, xMaintenantFrise } from './positionsFri
 type Props = {
   /** Nom de la prochaine prière. */
   nom?: string;
-  /** Heure de la prochaine prière, déjà formatée. */
+  /** Heure de la prochaine prière, déjà formatée : lue par les lecteurs d'écran, plus affichée sur la carte. */
   heure?: string;
   /** Délai déjà formaté (« 42 min », « 1 h 05 »). */
   dans?: string;
-  /** Aucune ville choisie : « -- : -- », points vides et « --:-- » (planche « ville à choisir »). */
+  /** Aucune ville choisie : « -- : -- » à la place du délai (planche « ville à choisir »). */
   sansVille?: boolean;
+  /** Les cinq prières du jour : la frise et leurs horaires, en bas de la carte. */
   prieres: readonly PriereArc[];
   /** Heure actuelle en minutes depuis minuit : le petit cercle « maintenant » entre deux prières. */
   maintenant?: number;
 };
 
-// Frise de bord à bord : la largeur est celle de la carte (mesurée), les cinq points sont régulièrement espacés, le
-// premier et le dernier touchent les bords ; chaque nom est centré sous son point, aux extrémités il s'aligne sur le bord.
+// Frise de bord à bord en bas de la carte : la largeur est celle de la carte (mesurée), les cinq points sont
+// régulièrement espacés, le premier et le dernier touchent les bords ; chaque nom est centré sous son point, aux
+// extrémités il s'aligne sur le bord.
 const RAYON_POINT = 5;
 const LARGEUR_TEXTE = 80;
 // Marge de dessin autour de la frise : l'anneau de la prochaine prière et le halo de « maintenant » dépassent les points.
@@ -46,19 +48,23 @@ function separerDelai(dans: string): PartieDelai[] {
   return [{ valeur: dans, unite: null }];
 }
 
-/** Carte héros de l'Accueil : la prochaine prière, le délai, l'heure, la frise du jour de bord à bord et les cinq prières. */
+/**
+ * Carte héros de l'Accueil : en haut, la prochaine prière et le temps restant avant elle, centrés (planche « heure
+ * restante seule 2 : centrée », 3 décembre 2026) ; en bas, la frise du jour et les cinq horaires, gardés à la demande
+ * du propriétaire. Mêmes emplacements en arabe et en français : la mise en page est de gauche à droite, seuls les mots
+ * et l'ordre de lecture du temps (« 2 س 15 د ») suivent la langue.
+ */
 export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false, prieres, maintenant }: Props) {
   const { t } = useTranslation();
-  // Décision du propriétaire : cette carte n'est pas en miroir en arabe. Les colonnes, la frise et le décor gardent les
-  // mêmes places qu'en français ; seuls les mots arabes et le titre suivent le sens de la langue.
   const sens = useSens();
   const { couleurs, espace, rayon, typographie, ligne, nom: nomTheme } = useTheme();
   const surEmeraude = couleurs.surEmeraude;
   const [largeur, setLargeur] = useState(0);
   const parties: PartieDelai[] = sansVille ? [{ valeur: '-- : --', unite: null }] : separerDelai(dans);
-  // Jour : les textes secondaires sont atténués ; la nuit, le contraste est déjà juste, seul le gras distingue.
+  // Jour : les textes secondaires sont atténués ; la nuit, le contraste est déjà juste.
   const attenue = nomTheme === 'nuit' ? 1 : 0.8;
 
+  // Frise et noms en coordonnées d'écran, de gauche à droite dans toutes les langues (Fajr à gauche, aussi en arabe).
   const points = pointsFrise(Math.max(largeur, 1), false, RAYON_POINT, LARGEUR_TEXTE);
   const xs = points.map((p) => p.x);
   const indiceSuivante = prieres.findIndex((p) => p.etat === 'prochaine');
@@ -66,17 +72,14 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
   const xMaintenant = segment ? xMaintenantFrise(xs, segment) : null;
   // Trait plein de Fajr jusqu'à « maintenant » ; si l'heure est hors frise, jusqu'à la prochaine prière (ou la dernière).
   const xFin = xMaintenant ?? xs[indiceSuivante >= 0 ? indiceSuivante : prieres.length - 1] ?? xs[0] ?? 0;
-
-  const styleLegende = [typographie.corps, ligne(styles.petit), { color: surEmeraude, opacity: attenue }];
   const hauteurNoms = Math.ceil(2 * (ligne(styles.petit).lineHeight ?? interlignes.l20) * Math.min(PixelRatio.getFontScale(), echelleMax.grand));
-  const decalage = MARGE_SVG;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={sansVille ? t('accueil.horairesIndisponibles') : `${t('accueil.avant', { priere: nom })}, ${t('accueil.a', { heure })}, ${dans}`}
       onPress={() => router.push('/priere')}
-      style={{ paddingHorizontal: espace.espace6, paddingVertical: espace.espace4, borderRadius: rayon.rayonFeuille, backgroundColor: couleurs.emeraudeAplat, overflow: 'hidden' }}>
+      style={{ paddingHorizontal: espace.espace6, paddingVertical: espace.espace6, borderRadius: rayon.rayonFeuille, backgroundColor: couleurs.emeraudeAplat, overflow: 'hidden' }}>
       <View
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
@@ -102,69 +105,47 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         </View>
       </View>
 
-      {/* Planche : 16/24, « Prochaine prière · » atténué et le nom de la prière en gras. */}
-      {sansVille ? (
-        <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, { color: surEmeraude, opacity: attenue }]}>
+      <View style={styles.centre}>
+        <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, ligne(styles.petit), { color: surEmeraude, opacity: attenue }]}>
           {t('priere.prochaine')}
         </Text>
-      ) : (
-        <View style={[styles.titre, { gap: espace.espace1 }]}>
-          <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, { color: surEmeraude, opacity: attenue }]}>
-            {t('accueil.prochaine', { priere: '' }).trimEnd()}
-          </Text>
+        {sansVille ? null : (
           <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.libelle, ligne(styles.nomPriere), { color: surEmeraude }]}>
             {nom}
           </Text>
-        </View>
-      )}
-      {/* Deux colonnes décalées : l'heure reste en haut, le délai descend d'un cran (planche « décalage B »). */}
-      <View style={[styles.haut, { marginTop: espace.espace2, gap: espace.espace2, direction: 'ltr' }]}>
-        <View style={[styles.colonneDelai, { marginTop: sansVille ? 0 : espace.espace4 }]}>
+        )}
+        {/* Le mot (« Dans », « بعد ») et le temps (« 2 س 15 د ») gardent l'ordre de lecture de la langue. */}
+        <View style={[styles.delai, { gap: espace.espace2, marginTop: espace.espace2, direction: sens }]}>
           {sansVille ? null : (
-            // Planche « légende serrée » : le mot (« Dans », « بعد ») se colle au chiffre, comme la légende de l'heure.
-            // Interligne 16 et retrait de 4 sous la légende ; la légende de l'heure ne change pas.
-            <Text
-              maxFontSizeMultiplier={echelleMax.grand}
-              style={[typographie.corps, ligne(styles.legendeDelai), { color: surEmeraude, opacity: attenue, marginBottom: -espace.espace1 }]}>
+            <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.corps, ligne(styles.unite), { color: surEmeraude, opacity: attenue }]}>
               {t('accueil.delaiLegende')}
             </Text>
           )}
-          {/* Le temps (« 2 س 15 د ») garde l'ordre de lecture de la langue, même si la colonne ne change pas de place. */}
-          <View style={[styles.delai, { gap: espace.espace1, direction: sens }]}>
-            {parties.map((partie, i) => (
-              <View key={`${partie.valeur}-${i}`} style={[styles.delai, { gap: espace.espace1, marginEnd: espace.espace2 }]}>
-                <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, styles.chiffreDelai, { color: surEmeraude }]}>
-                  {partie.valeur}
+          {parties.map((partie, i) => (
+            <View key={`${partie.valeur}-${i}`} style={[styles.partie, { gap: espace.espace1 }]}>
+              {/* Chiffres latins : pas d'interligne arabe élargi (1,6 × 56 = 90 allongeait la carte en arabe). */}
+              <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, styles.chiffreDelai, { color: surEmeraude }]}>
+                {partie.valeur}
+              </Text>
+              {partie.unite ? (
+                <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.corps, ligne(styles.unite), { color: couleurs.surEmeraude2 }]}>
+                  {t(partie.unite === 'heure' ? 'accueil.uniteHeure' : 'accueil.uniteMinute')}
                 </Text>
-                {partie.unite ? (
-                  <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.corps, ligne(styles.unite), { color: couleurs.surEmeraude2 }]}>
-                    {t(partie.unite === 'heure' ? 'accueil.uniteHeure' : 'accueil.uniteMinute')}
-                  </Text>
-                ) : null}
-              </View>
-            ))}
-          </View>
+              ) : null}
+            </View>
+          ))}
         </View>
-        {sansVille ? null : (
-          <View style={styles.colonneHeure}>
-            <Text maxFontSizeMultiplier={echelleMax.grand} style={styleLegende}>
-              {t('accueil.heureLegende', { priere: nom })}
-            </Text>
-            <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, styles.heure, { color: surEmeraude }]}>
-              {heure}
-            </Text>
-          </View>
-        )}
       </View>
 
+      {/* La frise du jour et les cinq horaires restent en bas de la carte (demande du propriétaire). */}
       <View
         onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        style={{ height: HAUTEUR_FRISE, marginTop: espace.espace3, direction: 'ltr' }}>
+        style={{ height: HAUTEUR_FRISE, marginTop: espace.espace6, direction: 'ltr' }}>
         {largeur > 0 ? (
-          <Svg width={largeur + 2 * decalage} height={HAUTEUR_FRISE} style={{ marginStart: -decalage }}>
-            <G x={decalage}>
+          <Svg width={largeur + 2 * MARGE_SVG} height={HAUTEUR_FRISE} style={{ marginStart: -MARGE_SVG }}>
+            <G x={MARGE_SVG}>
               <Line x1={xs[0]} y1={12} x2={xs[4]} y2={12} stroke={surEmeraude} strokeOpacity={0.35} strokeWidth={2.5} strokeLinecap="round" />
               {sansVille ? null : <Line x1={xs[0]} y1={12} x2={xFin} y2={12} stroke={surEmeraude} strokeWidth={2.5} strokeLinecap="round" />}
               {prieres.map((p, i) => {
@@ -186,9 +167,9 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         ) : null}
       </View>
 
-      {/* Les noms se posent sur les mêmes coordonnées d'écran que le dessin de la frise (Fajr à gauche, aussi en arabe). Zone en
-          `direction: 'ltr'` : sans cela, React Native lit `left` et `alignItems` selon le sens de lecture et les noms
-          glissent d'un cran. Le texte arabe lui-même s'écrit toujours de droite à gauche. */}
+      {/* Les noms se posent sur les mêmes coordonnées d'écran que le dessin de la frise. Zone en `direction: 'ltr'` :
+          sans cela, React Native lit `left` et `alignItems` selon le sens de lecture et les noms glissent d'un cran.
+          Le texte arabe lui-même s'écrit toujours de droite à gauche. */}
       <View style={{ height: hauteurNoms, direction: 'ltr' }}>
         {prieres.map((p, i) => {
           const point = points[i];
@@ -218,23 +199,18 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
 }
 
 const styles = StyleSheet.create({
-  titre: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
-  // Nom de la prochaine prière : gras (typographie.libelle) en 16/24 comme le libellé.
-  nomPriere: { fontSize: tailles.t16, lineHeight: interlignes.l24 },
-  // Légendes, noms et heures des prières : 14/20 (planche).
+  // Tout est centré ; la zone est de gauche à droite dans toutes les langues.
+  centre: { alignItems: 'center', direction: 'ltr' },
+  // Légendes, noms et heures des prières : 14/20.
   petit: { fontSize: tailles.t14, lineHeight: interlignes.l20, fontVariant: ['tabular-nums'] },
-  // Légende du délai, serrée contre le chiffre : 14/16 au lieu de 14/20.
-  legendeDelai: { fontSize: tailles.t14, lineHeight: interlignes.l16, fontVariant: ['tabular-nums'] },
-  // Deux colonnes côte à côte, en haut ; retour à la ligne permis si le délai et l'heure, au plafond de taille, ne tiennent pas.
-  haut: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start' },
-  colonneDelai: { alignItems: 'flex-start' },
-  colonneHeure: { alignItems: 'flex-end' },
-  delai: { flexDirection: 'row', alignItems: 'baseline' },
-  // Planche : 56/60 pour le chiffre, 18/24 pour l'unité, 44/48 pour l'heure.
-  // Chiffres latins : pas d'interligne arabe élargi (1,6 × 56 = 90 écartait le mot « بعد » de 30 points).
+  // Nom de la prochaine prière : gras (typographie.libelle) en 24/30.
+  nomPriere: { fontSize: tailles.t24, lineHeight: interlignes.l30, textAlign: 'center' },
+  // Le mot et le temps sur une ligne, à la ligne si le texte est très agrandi.
+  delai: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' },
+  partie: { flexDirection: 'row', alignItems: 'baseline' },
+  // 56/60 pour le chiffre, 18/24 pour l'unité et le mot.
   chiffreDelai: { fontSize: tailles.t56, lineHeight: interlignes.l60, fontVariant: ['tabular-nums'] },
   unite: { fontSize: tailles.t18, lineHeight: interlignes.l24 },
-  heure: { fontVariant: ['tabular-nums'] },
   // Calque de pleine taille forcé de gauche à droite : le décor garde son coin droit dans toutes les langues
   // (`end` dans un parent en arabe voudrait dire « à gauche »).
   calqueDecor: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, direction: 'ltr' },
