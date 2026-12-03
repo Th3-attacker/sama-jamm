@@ -4,7 +4,9 @@ import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View, type Gestu
 import { echelleMax } from '@/theme/typographie';
 import { useTheme } from '@/theme/useTheme';
 
-import { DELAI_CIBLE_MS, cibleAtteinte, partEcoulee, tempsAuPoint, tempsAvance, type CibleBarre } from './barreTemps';
+import { useSens } from '@/i18n/useSens';
+
+import { DELAI_CIBLE_MS, abscisseDeLaPart, cibleAtteinte, partEcoulee, tempsAuPoint, tempsAvance, type CibleBarre } from './barreTemps';
 
 /** Largeur de la bulle d'heure, assez pour « 1:32:05 ». */
 const BULLE = 80;
@@ -85,6 +87,8 @@ export function BarreTemps({
   labelChargement,
 }: BarreTempsProps) {
   const { couleurs, espace, rayon, cible, typographie } = useTheme();
+  // Interface arabe : la barre commence à droite, comme ses temps ; pointeur, bulle et toucher suivent ce sens.
+  const miroir = useSens() === 'rtl';
   const [largeur, setLargeur] = useState(0);
   // Temps sous le doigt pendant le glissement ; la lecture n'est déplacée qu'au relâchement.
   const [glisse, setGlisse] = useState<number | null>(null);
@@ -116,7 +120,8 @@ export function BarreTemps({
   const affiche = glisse ?? cibleGardee?.valeur ?? tempsAvance(temps, ecoule, duree, avance);
   const part = partEcoulee(affiche, duree);
   const pouce = espace.espace3 + (glisse === null ? 0 : espace.espace1);
-  const aPoint = (e: GestureResponderEvent) => tempsAuPoint(e.nativeEvent.locationX, largeur, duree);
+  const aPoint = (e: GestureResponderEvent) => tempsAuPoint(e.nativeEvent.locationX, largeur, duree, miroir);
+  const abscisse = abscisseDeLaPart(part, largeur, miroir);
 
   return (
     <View style={{ gap: espace.espace1 }}>
@@ -130,7 +135,7 @@ export function BarreTemps({
                 backgroundColor: couleurs.encre,
                 borderRadius: rayon.rayonPastille,
                 paddingHorizontal: espace.espace3,
-                left: Math.min(Math.max(0, part * largeur - BULLE / 2), Math.max(0, largeur - BULLE)),
+                left: Math.min(Math.max(0, abscisse - BULLE / 2), Math.max(0, largeur - BULLE)),
                 width: BULLE,
               },
             ]}>
@@ -171,6 +176,7 @@ export function BarreTemps({
           accessibilityLabel={chargement ? labelChargement : undefined}
           style={[styles.piste, { height: epaisseur, backgroundColor: couleurs.ligneForte, borderRadius: rayon.rayonPastille }]}>
           {chargement ? <BandeChargement largeur={largeur} /> : null}
+          {/* Part remplie : elle commence au bord de départ de la langue (droite en arabe, d'après `direction`). */}
           <View style={{ height: epaisseur, width: `${part * 100}%`, backgroundColor: couleurProgres, borderRadius: rayon.rayonPastille }} />
         </View>
         {duree > 0 ? (
@@ -183,7 +189,7 @@ export function BarreTemps({
                 height: pouce,
                 borderRadius: rayon.rayonPastille,
                 backgroundColor: couleurProgres,
-                left: part * largeur - pouce / 2,
+                left: abscisse - pouce / 2,
                 top: (cible.cibleIos - pouce) / 2,
               },
             ]}

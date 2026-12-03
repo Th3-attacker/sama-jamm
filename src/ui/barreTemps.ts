@@ -1,9 +1,20 @@
 // Barre de temps du lecteur : règles pures.
 
-/** Temps (s) correspondant au point `x` touché sur une barre de `largeur` points, borné à la durée. */
-export function tempsAuPoint(x: number, largeur: number, duree: number): number {
+/**
+ * Temps (s) correspondant au point `x` touché sur une barre de `largeur` points, borné à la durée. `x` est mesuré
+ * depuis le bord gauche ; en `miroir` (interface arabe), le début de la barre est à droite et le temps se lit depuis
+ * le bord droit.
+ */
+export function tempsAuPoint(x: number, largeur: number, duree: number, miroir = false): number {
   if (!(largeur > 0) || !(duree > 0) || !Number.isFinite(x)) return 0;
-  return (Math.max(0, Math.min(largeur, x)) / largeur) * duree;
+  const depuisLeDebut = miroir ? largeur - x : x;
+  return (Math.max(0, Math.min(largeur, depuisLeDebut)) / largeur) * duree;
+}
+
+/** Distance, depuis le bord gauche, du point de la barre à la part `part` (0 à 1) ; depuis le bord droit en `miroir`. */
+export function abscisseDeLaPart(part: number, largeur: number, miroir = false): number {
+  const p = Number.isFinite(part) ? Math.max(0, Math.min(1, part)) : 0;
+  return (miroir ? 1 - p : p) * largeur;
 }
 
 /** Part écoulée, de 0 à 1. */

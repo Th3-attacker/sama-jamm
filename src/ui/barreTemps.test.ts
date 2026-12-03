@@ -2,7 +2,37 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { partEcoulee, tempsAuPoint, cibleAtteinte, tempsAvance } from './barreTemps.ts';
+import { abscisseDeLaPart, partEcoulee, tempsAuPoint, cibleAtteinte, tempsAvance } from './barreTemps.ts';
+
+test('miroir (arabe) : le temps se lit depuis le bord droit', () => {
+  // Toucher près du bord droit = début ; près du bord gauche = fin.
+  assert.equal(tempsAuPoint(300, 300, 600, true), 0);
+  assert.equal(tempsAuPoint(0, 300, 600, true), 600);
+  assert.equal(tempsAuPoint(150, 300, 600, true), 300);
+  assert.equal(tempsAuPoint(100, 300, 600, true), 400);
+  // Hors de la barre : borné.
+  assert.equal(tempsAuPoint(-20, 300, 600, true), 600);
+  assert.equal(tempsAuPoint(400, 300, 600, true), 0);
+  // Sans miroir : inchangé.
+  assert.equal(tempsAuPoint(100, 300, 600, false), 200);
+});
+
+test('abscisse de la part : depuis la gauche, ou depuis la droite en miroir', () => {
+  assert.equal(abscisseDeLaPart(0.25, 400), 100);
+  assert.equal(abscisseDeLaPart(0.25, 400, true), 300);
+  assert.equal(abscisseDeLaPart(0, 400, true), 400);
+  assert.equal(abscisseDeLaPart(1, 400, true), 0);
+  assert.equal(abscisseDeLaPart(Number.NaN, 400), 0);
+  assert.equal(abscisseDeLaPart(2, 400), 400);
+});
+
+test('miroir : le pointeur se pose là où le toucher le lirait', () => {
+  // Aller-retour : toucher au point d'une part, relire le temps, retrouver la même part.
+  for (const miroir of [false, true]) {
+    const x = abscisseDeLaPart(0.33, 830, miroir);
+    assert.ok(Math.abs(tempsAuPoint(x, 830, 1000, miroir) - 330) < 1e-6);
+  }
+});
 
 test('temps au point : proportionnel à la largeur, borné aux extrémités', () => {
   assert.equal(tempsAuPoint(150, 300, 600), 300);
