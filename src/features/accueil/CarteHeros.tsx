@@ -85,7 +85,9 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
         style={styles.calqueDecor}>
-        <View style={styles.decor}>
+        {/* Le décor est du côté opposé au titre : à droite en français, à gauche en arabe (dessin retourné). Le calque
+            étant de gauche à droite, `start` est le bord gauche et `end` le bord droit, quelle que soit la langue. */}
+        <View style={[styles.decor, sens === 'rtl' ? { start: 0, transform: [{ scaleX: -1 }] } : { end: 0 }]}>
           <Svg width={COTE_DECOR} height={COTE_DECOR} viewBox={`0 0 ${COTE_DECOR} ${COTE_DECOR}`}>
             <Defs>
               <RadialGradient id="lueurCarte" cx={COTE_DECOR} cy={0} r={COTE_DECOR} gradientUnits="userSpaceOnUse">
@@ -219,5 +221,5 @@ const styles = StyleSheet.create({
   // Calque de pleine taille forcé de gauche à droite : le décor garde son coin droit dans toutes les langues
   // (`end` dans un parent en arabe voudrait dire « à gauche »).
   calqueDecor: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, direction: 'ltr' },
-  decor: { position: 'absolute', top: 0, end: 0, width: COTE_DECOR, height: COTE_DECOR },
+  decor: { position: 'absolute', top: 0, width: COTE_DECOR, height: COTE_DECOR },
 });
