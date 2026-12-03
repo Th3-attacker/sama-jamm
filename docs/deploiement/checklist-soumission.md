@@ -23,6 +23,7 @@
 - [x] iPad exclu : `ios.supportsTablet: false` posé dans `app.json`.
 - [ ] Décision : app limitée à l'iPhone. Dans App Store Connect › Disponibilité, **décocher Mac (Apple silicon) et Apple Vision Pro** (à faire dans la console, pas dans le code).
 - [ ] `app.json` : décider `supportsTablet`, ajouter `ios.buildNumber` seulement si on quitte la version distante.
+- [ ] Avant chaque build Android : lire dans Play Console le plus haut `versionCode` déjà envoyé (tous les tests et la production) et vérifier que celui d'EAS le dépasse ; sinon le fixer avec `npx eas-cli build:version:set`. Même contrôle côté iOS pour le numéro de build dans App Store Connect.
 - [ ] Vérifier le texte de justification de `SCHEDULE_EXACT_ALARM` et des permissions localisation (français seulement).
 - [ ] Ajouter un lien App Store dans `liens.ts` quand l'app existe.
 - [ ] Étendre la CI vers un build EAS (optionnel).

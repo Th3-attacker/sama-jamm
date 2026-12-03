@@ -1,5 +1,21 @@
 # Notes de version
 
+## 1.3.1 – mise à jour (**date À VALIDER ; textes à confirmer après test sur iPhone et sur Android**)
+
+### Français
+La page du Coran occupe maintenant tout l'écran, avec un seul filet, et ne reste plus vide. Le mode page s'ouvre correctement quand l'application est en arabe. Une sourate s'ouvre au début, sauf si la récitation est en cours : elle s'ouvre alors sur le verset récité. Les khatms dont l'échéance est passée sont clôturés, puis supprimés une semaine plus tard.
+
+### English (**to be reviewed**)
+The Quran page now fills the whole screen with a single frame and no longer stays blank. Page mode opens correctly when the app is in Arabic. A surah opens at its beginning, unless the recitation is playing: it then opens on the verse being recited. Khatms past their deadline are closed, then deleted a week later.
+
+### العربية (**تُراجَع**)
+صارت صفحة المصحف تملأ الشاشة كلها بإطار واحد، ولم تعد تبقى فارغة. ويعمل عرض الصفحة بشكل صحيح عندما يكون التطبيق بالعربية. وتُفتح السورة من أولها، إلا إذا كانت التلاوة تُسمَع، فتُفتح عند الآية التي تُتلى. وتُغلَق الختمات التي انتهى موعدها، ثم تُحذف بعد أسبوع.
+
+### Wolof
+À rédiger par un locuteur wolof (**À VALIDER**).
+
+---
+
 ## 1.3.0 – mise à jour (**date À VALIDER**)
 
 ### Français
