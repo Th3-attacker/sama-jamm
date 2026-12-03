@@ -81,23 +81,25 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        style={[styles.decor, { direction: 'ltr' }]}>
-        <Svg width={COTE_DECOR} height={COTE_DECOR} viewBox={`0 0 ${COTE_DECOR} ${COTE_DECOR}`}>
-          <Defs>
-            <RadialGradient id="lueurCarte" cx={COTE_DECOR} cy={0} r={COTE_DECOR} gradientUnits="userSpaceOnUse">
-              <Stop offset="0" stopColor={couleurs.orSurEmeraude} stopOpacity={0.16} />
-              <Stop offset="0.55" stopColor={couleurs.orSurEmeraude} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect x={0} y={0} width={COTE_DECOR} height={COTE_DECOR} fill="url(#lueurCarte)" />
-          {/* Étoile à huit branches en filigrane, centrée près du coin. */}
-          <G transform={`translate(${COTE_DECOR - 13 - 75} ${13 - 75})`}>
-            <Circle cx={75} cy={75} r={68} fill="none" stroke={surEmeraude} strokeOpacity={0.1} strokeWidth={1.5} />
-            <Rect x={27} y={27} width={96} height={96} fill={couleurs.orSurEmeraude} fillOpacity={0.07} stroke={surEmeraude} strokeOpacity={0.16} strokeWidth={1.5} />
-            <Rect x={27} y={27} width={96} height={96} fill="none" stroke={surEmeraude} strokeOpacity={0.16} strokeWidth={1.5} transform="rotate(45 75 75)" />
-            <Circle cx={75} cy={75} r={20} fill="none" stroke={couleurs.orSurEmeraude} strokeOpacity={0.3} strokeWidth={1.5} />
-          </G>
-        </Svg>
+        style={styles.calqueDecor}>
+        <View style={styles.decor}>
+          <Svg width={COTE_DECOR} height={COTE_DECOR} viewBox={`0 0 ${COTE_DECOR} ${COTE_DECOR}`}>
+            <Defs>
+              <RadialGradient id="lueurCarte" cx={COTE_DECOR} cy={0} r={COTE_DECOR} gradientUnits="userSpaceOnUse">
+                <Stop offset="0" stopColor={couleurs.orSurEmeraude} stopOpacity={0.16} />
+                <Stop offset="0.55" stopColor={couleurs.orSurEmeraude} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect x={0} y={0} width={COTE_DECOR} height={COTE_DECOR} fill="url(#lueurCarte)" />
+            {/* Étoile à huit branches en filigrane, centrée près du coin. */}
+            <G transform={`translate(${COTE_DECOR - 13 - 75} ${13 - 75})`}>
+              <Circle cx={75} cy={75} r={68} fill="none" stroke={surEmeraude} strokeOpacity={0.1} strokeWidth={1.5} />
+              <Rect x={27} y={27} width={96} height={96} fill={couleurs.orSurEmeraude} fillOpacity={0.07} stroke={surEmeraude} strokeOpacity={0.16} strokeWidth={1.5} />
+              <Rect x={27} y={27} width={96} height={96} fill="none" stroke={surEmeraude} strokeOpacity={0.16} strokeWidth={1.5} transform="rotate(45 75 75)" />
+              <Circle cx={75} cy={75} r={20} fill="none" stroke={couleurs.orSurEmeraude} strokeOpacity={0.3} strokeWidth={1.5} />
+            </G>
+          </Svg>
+        </View>
       </View>
 
       {/* Planche : 16/24, « Prochaine prière · » atténué et le nom de la prière en gras. */}
@@ -131,7 +133,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
           <View style={[styles.delai, { gap: espace.espace1, direction: sens }]}>
             {parties.map((partie, i) => (
               <View key={`${partie.valeur}-${i}`} style={[styles.delai, { gap: espace.espace1, marginEnd: espace.espace2 }]}>
-                <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, ligne(styles.chiffreDelai), { color: surEmeraude }]}>
+                <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, styles.chiffreDelai, { color: surEmeraude }]}>
                   {partie.valeur}
                 </Text>
                 {partie.unite ? (
@@ -229,8 +231,12 @@ const styles = StyleSheet.create({
   colonneHeure: { alignItems: 'flex-end' },
   delai: { flexDirection: 'row', alignItems: 'baseline' },
   // Planche : 56/60 pour le chiffre, 18/24 pour l'unité, 44/48 pour l'heure.
+  // Chiffres latins : pas d'interligne arabe élargi (1,6 × 56 = 90 écartait le mot « بعد » de 30 points).
   chiffreDelai: { fontSize: tailles.t56, lineHeight: interlignes.l60, fontVariant: ['tabular-nums'] },
   unite: { fontSize: tailles.t18, lineHeight: interlignes.l24 },
   heure: { fontVariant: ['tabular-nums'] },
+  // Calque de pleine taille forcé de gauche à droite : le décor garde son coin droit dans toutes les langues
+  // (`end` dans un parent en arabe voudrait dire « à gauche »).
+  calqueDecor: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, direction: 'ltr' },
   decor: { position: 'absolute', top: 0, end: 0, width: COTE_DECOR, height: COTE_DECOR },
 });
