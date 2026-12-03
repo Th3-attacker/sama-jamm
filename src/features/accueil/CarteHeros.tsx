@@ -49,7 +49,9 @@ function separerDelai(dans: string): PartieDelai[] {
 /** Carte héros de l'Accueil : la prochaine prière, le délai, l'heure, la frise du jour de bord à bord et les cinq prières. */
 export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false, prieres, maintenant }: Props) {
   const { t } = useTranslation();
-  const rtl = useSens() === 'rtl';
+  // Décision du propriétaire : cette carte n'est pas en miroir en arabe. Les colonnes, la frise et le décor gardent les
+  // mêmes places qu'en français ; seuls les mots arabes et le titre suivent le sens de la langue.
+  const sens = useSens();
   const { couleurs, espace, rayon, typographie, ligne, nom: nomTheme } = useTheme();
   const surEmeraude = couleurs.surEmeraude;
   const [largeur, setLargeur] = useState(0);
@@ -57,7 +59,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
   // Jour : les textes secondaires sont atténués ; la nuit, le contraste est déjà juste, seul le gras distingue.
   const attenue = nomTheme === 'nuit' ? 1 : 0.8;
 
-  const points = pointsFrise(Math.max(largeur, 1), rtl, RAYON_POINT, LARGEUR_TEXTE);
+  const points = pointsFrise(Math.max(largeur, 1), false, RAYON_POINT, LARGEUR_TEXTE);
   const xs = points.map((p) => p.x);
   const indiceSuivante = prieres.findIndex((p) => p.etat === 'prochaine');
   const segment = sansVille || maintenant === undefined ? null : segmentMaintenant(maintenant, prieres.map((p) => p.minutes));
@@ -79,7 +81,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        style={[styles.decor, { transform: [{ scaleX: rtl ? -1 : 1 }] }]}>
+        style={[styles.decor, { direction: 'ltr' }]}>
         <Svg width={COTE_DECOR} height={COTE_DECOR} viewBox={`0 0 ${COTE_DECOR} ${COTE_DECOR}`}>
           <Defs>
             <RadialGradient id="lueurCarte" cx={COTE_DECOR} cy={0} r={COTE_DECOR} gradientUnits="userSpaceOnUse">
@@ -114,7 +116,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         </View>
       )}
       {/* Deux colonnes décalées : l'heure reste en haut, le délai descend d'un cran (planche « décalage B »). */}
-      <View style={[styles.haut, { marginTop: espace.espace2, gap: espace.espace2 }]}>
+      <View style={[styles.haut, { marginTop: espace.espace2, gap: espace.espace2, direction: 'ltr' }]}>
         <View style={[styles.colonneDelai, { marginTop: sansVille ? 0 : espace.espace4 }]}>
           {sansVille ? null : (
             // Planche « légende serrée » : le mot (« Dans », « بعد ») se colle au chiffre, comme la légende de l'heure.
@@ -125,7 +127,8 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
               {t('accueil.delaiLegende')}
             </Text>
           )}
-          <View style={[styles.delai, { gap: espace.espace1 }]}>
+          {/* Le temps (« 2 س 15 د ») garde l'ordre de lecture de la langue, même si la colonne ne change pas de place. */}
+          <View style={[styles.delai, { gap: espace.espace1, direction: sens }]}>
             {parties.map((partie, i) => (
               <View key={`${partie.valeur}-${i}`} style={[styles.delai, { gap: espace.espace1, marginEnd: espace.espace2 }]}>
                 <Text maxFontSizeMultiplier={echelleMax.grand} style={[typographie.chiffre, ligne(styles.chiffreDelai), { color: surEmeraude }]}>
@@ -156,7 +159,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}
         importantForAccessibility="no-hide-descendants"
         accessibilityElementsHidden
-        style={{ height: HAUTEUR_FRISE, marginTop: espace.espace3 }}>
+        style={{ height: HAUTEUR_FRISE, marginTop: espace.espace3, direction: 'ltr' }}>
         {largeur > 0 ? (
           <Svg width={largeur + 2 * decalage} height={HAUTEUR_FRISE} style={{ marginStart: -decalage }}>
             <G x={decalage}>
@@ -181,7 +184,7 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
         ) : null}
       </View>
 
-      {/* Les noms se posent sur les mêmes coordonnées d'écran que le dessin de la frise (Fajr à droite en arabe). Zone en
+      {/* Les noms se posent sur les mêmes coordonnées d'écran que le dessin de la frise (Fajr à gauche, aussi en arabe). Zone en
           `direction: 'ltr'` : sans cela, React Native lit `left` et `alignItems` selon le sens de lecture et les noms
           glissent d'un cran. Le texte arabe lui-même s'écrit toujours de droite à gauche. */}
       <View style={{ height: hauteurNoms, direction: 'ltr' }}>
