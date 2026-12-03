@@ -8,6 +8,7 @@ import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-nat
 
 import { URL_NOMS_DEDIES } from '@/constants/liens';
 import { useSession } from '@/features/compte/compte';
+import { useSens } from '@/i18n/useSens';
 import { echelleMax } from '@/theme/typographie';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
@@ -23,6 +24,7 @@ type Phase = { etape: 'saisie' } | { etape: 'envoi' } | { etape: 'merci'; nom: s
 
 export function CarteDedicace() {
   const { t } = useTranslation();
+  const sens = useSens();
   const { couleurs, espace, rayon, cible, typographie, ligne } = useTheme();
   const [nom, setNom] = useState('');
   const [formule, setFormule] = useState<Formule>('masculin');
@@ -101,9 +103,6 @@ export function CarteDedicace() {
     return (
       <View style={carte}>
         {etiquette}
-        <Text accessibilityRole="header" maxFontSizeMultiplier={echelleMax.grand} style={[typographie.titre3, { color: couleurs.encre }]}>
-          {t('dedicace.titre')}
-        </Text>
         <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, ligne(styles.aide), { color: couleurs.encre2 }]}>
           {t('dedicace.connexion.texte')}
         </Text>
@@ -121,9 +120,6 @@ export function CarteDedicace() {
   return (
     <View style={carte}>
       {etiquette}
-      <Text accessibilityRole="header" maxFontSizeMultiplier={echelleMax.grand} style={[typographie.titre3, { color: couleurs.encre }]}>
-        {t('dedicace.titre')}
-      </Text>
       <Text maxFontSizeMultiplier={echelleMax.courant} style={[typographie.corps, ligne(styles.aide), { color: couleurs.encre2 }]}>
         {t('dedicace.texte')}
       </Text>
@@ -145,6 +141,10 @@ export function CarteDedicace() {
             typographie.corps,
             styles.champ,
             {
+              // Le sens natif du champ ne change qu'au lancement suivant : en arabe, le texte indicatif et la saisie
+              // s'alignent à droite d'après la langue, comme le reste de la carte.
+              textAlign: sens === 'rtl' ? 'right' : 'left',
+              writingDirection: sens,
               minHeight: cible.cibleAndroid,
               paddingHorizontal: espace.espace3,
               borderRadius: rayon.rayonCarte,

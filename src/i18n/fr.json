@@ -141,7 +141,6 @@
   },
   "dedicace": {
     "etiquette": "Pour un proche décédé",
-    "titre": "Un nom, une invocation",
     "texte": "Dédiez le nom d’un proche : comme une aumône continue, si Dieu le veut.",
     "champ": "Nom du proche",
     "placeholder": "Prénom et nom",
