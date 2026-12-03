@@ -117,8 +117,11 @@ export function CarteHeros({ nom = '', heure = '', dans = '', sansVille = false,
       <View style={[styles.haut, { marginTop: espace.espace2, gap: espace.espace2 }]}>
         <View style={[styles.colonneDelai, { marginTop: sansVille ? 0 : espace.espace4 }]}>
           {sansVille ? null : (
-            // Le mot (« Dans », « بعد ») se rapproche du chiffre : retrait de 4 sous la légende, sans toucher l'heure.
-            <Text maxFontSizeMultiplier={echelleMax.grand} style={[styleLegende, { marginBottom: -espace.espace1 }]}>
+            // Planche « légende serrée » : le mot (« Dans », « بعد ») se colle au chiffre, comme la légende de l'heure.
+            // Interligne 16 et retrait de 4 sous la légende ; la légende de l'heure ne change pas.
+            <Text
+              maxFontSizeMultiplier={echelleMax.grand}
+              style={[typographie.corps, ligne(styles.legendeDelai), { color: surEmeraude, opacity: attenue, marginBottom: -espace.espace1 }]}>
               {t('accueil.delaiLegende')}
             </Text>
           )}
@@ -215,6 +218,8 @@ const styles = StyleSheet.create({
   nomPriere: { fontSize: tailles.t16, lineHeight: interlignes.l24 },
   // Légendes, noms et heures des prières : 14/20 (planche).
   petit: { fontSize: tailles.t14, lineHeight: interlignes.l20, fontVariant: ['tabular-nums'] },
+  // Légende du délai, serrée contre le chiffre : 14/16 au lieu de 14/20.
+  legendeDelai: { fontSize: tailles.t14, lineHeight: interlignes.l16, fontVariant: ['tabular-nums'] },
   // Deux colonnes côte à côte, en haut ; retour à la ligne permis si le délai et l'heure, au plafond de taille, ne tiennent pas.
   haut: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start' },
   colonneDelai: { alignItems: 'flex-start' },
