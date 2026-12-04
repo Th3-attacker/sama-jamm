@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.samajamm.app",
+      "sha256_cert_fingerprints": [
+        "27:E4:86:49:FC:EE:02:C7:24:FC:FB:6A:A2:04:FD:AC:82:85:D4:90:E6:3C:00:79:C8:92:42:FE:7D:BA:AA:54",
+        "95:CC:FD:A0:B4:25:50:B8:6B:C5:8D:11:10:3B:19:FD:9A:09:82:8D:E2:DE:78:1F:D9:01:1E:7C:E1:1D:43:C5"
+      ]
+    }
+  }
+]
