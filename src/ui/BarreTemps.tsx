@@ -87,7 +87,7 @@ export function BarreTemps({
   labelChargement,
 }: BarreTempsProps) {
   const { couleurs, espace, rayon, cible, typographie } = useTheme();
-  // Interface arabe : la barre commence à droite, comme ses temps ; pointeur, bulle et toucher suivent ce sens.
+  // Interface arabe : la barre commence à droite, comme ses temps. Le toucher (`locationX`, mesuré depuis la gauche) se lit en miroir.
   const miroir = useSens() === 'rtl';
   const [largeur, setLargeur] = useState(0);
   // Temps sous le doigt pendant le glissement ; la lecture n'est déplacée qu'au relâchement.
@@ -121,7 +121,9 @@ export function BarreTemps({
   const part = partEcoulee(affiche, duree);
   const pouce = espace.espace3 + (glisse === null ? 0 : espace.espace1);
   const aPoint = (e: GestureResponderEvent) => tempsAuPoint(e.nativeEvent.locationX, largeur, duree, miroir);
-  const abscisse = abscisseDeLaPart(part, largeur, miroir);
+  // Distance depuis le début de la barre, posée avec `start` : en arabe, `left` est inversé par React Native une fois le
+  // sens natif passé à droite (forceRTL), et un calcul déjà miroir revenait alors à gauche. `start` suit `direction`.
+  const abscisse = abscisseDeLaPart(part, largeur);
 
   return (
     <View style={{ gap: espace.espace1 }}>
@@ -135,7 +137,7 @@ export function BarreTemps({
                 backgroundColor: couleurs.encre,
                 borderRadius: rayon.rayonPastille,
                 paddingHorizontal: espace.espace3,
-                left: Math.min(Math.max(0, abscisse - BULLE / 2), Math.max(0, largeur - BULLE)),
+                start: Math.min(Math.max(0, abscisse - BULLE / 2), Math.max(0, largeur - BULLE)),
                 width: BULLE,
               },
             ]}>
@@ -189,7 +191,7 @@ export function BarreTemps({
                 height: pouce,
                 borderRadius: rayon.rayonPastille,
                 backgroundColor: couleurProgres,
-                left: abscisse - pouce / 2,
+                start: abscisse - pouce / 2,
                 top: (cible.cibleIos - pouce) / 2,
               },
             ]}
