@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Animated, FlatList, Platform, Pressable, StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
+import { ActivityIndicator, Animated, FlatList, I18nManager, Platform, Pressable, StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BasculeMode } from '@/features/lire/BasculeMode';
@@ -411,11 +411,12 @@ function LectureSourate({
               data={NUMEROS_DE_PAGES}
               horizontal
               pagingEnabled
-              // Comme un mushaf : la page suivante arrive par la gauche, dans toutes les langues. La liste est
-              // forcée de gauche à droite puis inversée : le sens de la langue (style `direction` à la racine)
-              // ne la touche pas, sinon la position de départ ne correspond plus à ce qui est dessiné en arabe.
-              style={{ direction: 'ltr' }}
-              inverted
+              // Comme un mushaf : la page suivante arrive par la gauche, dans toutes les langues. La liste suit le
+              // sens natif (`I18nManager`), celui que la FlatList prend pour calculer les pages à dessiner ; le style
+              // `direction` de la racine (langue i18n) peut différer jusqu'au relancement et ne doit pas la toucher.
+              // De droite à gauche, la page 1 est déjà à droite ; de gauche à droite, la liste est inversée.
+              style={{ direction: I18nManager.isRTL ? 'rtl' : 'ltr' }}
+              inverted={!I18nManager.isRTL}
               showsHorizontalScrollIndicator={false}
               initialScrollIndex={pageDepart - 1}
               getItemLayout={(_, index) => ({ length: zone.width, offset: zone.width * index, index })}
